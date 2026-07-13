@@ -13,24 +13,46 @@ implementation. Each phase ends with a runnable verification.
 - OK to `install.packages()` missing deps (only `golem` missing).
 - Fixture logs are derived by trimming/editing `example_nextflow.log`.
 
-## Spec nuances discovered from the real log
+## Spec nuances discovered from the real logs
 
-These refine the design without changing its schema:
+These refine the design without changing its schema. Two reference
+fixtures are used throughout: `example_nextflow.log` (**AWS**, awsbatch
+executor, 1,425 lines, one retry) and `example_nextflow_local.log`
+(**LOCAL**, local executor, 635 lines, fully cached run).
 
 1. **Failed tasks appear as `status: COMPLETED; exit: <non-zero>; error: <msg>`.**
    The parser must map `exit != 0 OR error != "-"` on a COMPLETED
    TaskHandler to `status = "FAILED"` in the tibble. `status: FAILED` in
-   the raw log is rarely emitted.
-2. **Retry linkage**: A retry emits `Execution is retried (N)` for the
-   *failing* task, followed by `Re-submitted process > <process> (<tag>)`
-   with a **new** `[hash]` and workDir. Linkage is by matching
-   `(process, tag)` where the previous attempt has `exit != 0`.
-   The new attempt gets a fresh `task_id` (from its own TaskHandler line).
-3. **Params section**: The reference log uses a free-text
-   `INFO nextflow.Nextflow - Main parameters:` block with `- key: value`
-   lines rather than a `Parameters:` header. Parser supports both.
+   the raw log is rarely emitted. See design §3.2.1.
+2. **Retry linkage**: A retry emits `[hash] NOTE: ... failed --
+   Execution is retried (N)` for the *failing* task, followed by
+   `[AWS BATCH] ... submitted > job=...` and
+   `[new-hash] Re-submitted process > <process> (<tag>)`. Linkage is
+   by matching `(process, tag)` where the previous attempt has
+   `exit != 0`. The new attempt gets a fresh `task_id` from its own
+   TaskHandler line (AWS fixture: 187 → 191).
+3. **No pipeline-emitted params block is parsed.** The `Main
+   parameters:` / `Parameters:` block is pipeline-specific INFO and
+   not guaranteed. The reliable source is the `$>` command line on
+   log line 1, tokenised into `cli_args` by
+   `parse_command_line()` (design §3.1, §4.2).
 4. **AWS Batch submission line** contains both `job=<uuid>` and
-   `work-dir=<path>` — cheap way to link `aws_batch_job_id` to `hash`.
+   `work-dir=<path>` — cheap way to link `aws_batch_job_id` to the
+   task's `full_hash` (basename of workDir).
+5. **Success detection is pipeline-specific in v1.** The
+   `WorkflowStats[...]` line can carry `failedCount > 0` even when
+   the run succeeded (a task that failed once and was retried
+   contributes to `failedCount`). Rule 2 of design §3.1.1 therefore
+   matches the ANSI-stripped marker line `[.*] Pipeline completed
+   successfully` (any pipeline name in brackets). This ships as a v1
+   compromise; a pipeline-agnostic replacement is a §10 follow-up.
+6. **Timestamps carry no year.** Log lines look like
+   `Nov-21 05:34:53.262`. The parser fills the year from
+   `file.mtime(path)` and rolls back rows that end up in the future
+   (December → January boundary).
+7. **`WorkflowStats` split irregularity.** The bracket content uses
+   `;\s*` as its separator except for one join `;loadCpus` with no
+   space. The split regex must accept `;\s*`.
 
 ---
 
@@ -67,33 +89,73 @@ representative completion line.
 
 ## Phase 2 — Log parser (core)
 
-`R/fct_parse_log.R` — pure functions only:
+`R/fct_parse_log.R` — pure functions only. Signatures and semantics
+follow design §4.
 
-- `parse_timestamp(chr)` — parses `Nov-21 05:34:53.262` → POSIXct
-  (assume current year unless a year is in the string; document this).
-- `parse_header(lines)` — session UUID, run name, version, command line,
-  config files, profile, work-dir, bucket-dir, start_time.
-- `parse_params(lines)` — supports both the `Parameters:` header block
-  and the `Main parameters:` free-text block seen in the reference log.
-- `parse_task_events(lines)` — one pass, emits one row per attempt.
-  Recognized patterns (regex only, no NLP):
-  - `Submitted process > <process> (<tag>?)` with `[<hash>]` prefix
-  - `Re-submitted process > <process> (<tag>?)` with `[<hash>]` prefix
-  - `[AWS BATCH] Process \`<...>\` submitted > job=<uuid>; work-dir=<path>`
-  - TaskHandler brackets: `SUBMITTED|RUNNING|COMPLETED|FAILED|CACHED|ABORTED`
-  - `Execution is retried (<N>)` — signals retry event
-  - Post-processing: for COMPLETED rows with `exit != 0` or `error != "-"`,
-    remap `status` to `"FAILED"`. Preserve the raw status too if needed.
-- `parse_workflow_stats(lines)` — extract single `WorkflowStats[...]` line.
+- `parse_timestamp(chr, year = NULL)` — parses `Mmm-dd HH:MM:SS.SSS`
+  → POSIXct in local TZ. `year` defaults to `format(file.mtime(path),
+  "%Y")`; rows later than `mtime` roll back one year (design §4.1).
+  Vectorised.
+- `parse_header(lines)` — scans the first ~120 lines, returns a named
+  list with `session_uuid`, `run_name`, `nextflow_version`,
+  `command_line`, `config_files`, `profile`, `work_dir`, `bucket_dir`,
+  `start_time`. All fields nullable; missing → `NA`. (design §3.1.)
+- `parse_command_line(cmd)` — tokenises the raw `$>` string into a
+  `tibble(name, value, kind)` per the 6 rules in design §4.2:
+  quote-aware split; `nextflow` / `subcommand` / `script` as
+  positionals; `--foo bar` → param; `-flag [val]` → flag with a
+  known-value whitelist (`-profile`, `-c`, `-config`, `-with-report`,
+  `-with-trace`, `-with-timeline`, `-with-dag`, `-r`, `-name`,
+  `-params-file`, `-work-dir`, `-bucket-dir`, `-N`, `-entry`);
+  bare booleans (`-resume`, `-ansi-log`) → `value = TRUE`.
+  Never throws; unknown short flags default to bare-boolean.
+- `parse_task_events(lines)` — single pass emitting one tibble row
+  per attempt. Recognises the **five line families** in design §3.2:
+  - **A. Submission INFO** — `[hash] Submitted process > <proc> (<tag>?)`
+  - **B. AWS Batch DEBUG** — `[AWS BATCH] Process \`<proc>\` submitted
+    > job=<uuid>; work-dir=<path>`
+  - **C. TaskHandler blocks** — `TaskHandler[id: N; name: ...;
+    status: SUBMITTED|RUNNING|COMPLETED|FAILED|CACHED|ABORTED;
+    exit: <N|->; error: <msg|->; workDir: <path>]` (snapshot +
+    `Task completed` variants; the parser uses `Task completed`
+    for `complete_time` and ignores snapshot timestamps).
+  - **D. Cached INFO** — `[hash] Cached process > <proc> (<tag>?)`
+  - **E. Retry pair** — `[hash] NOTE: ... Execution is retried (N)`
+    followed by `[new-hash] Re-submitted process > <proc> (<tag>?)`
+    (and, on AWS, a B line between them).
+
+  Post-processing (design §4.2 `parse_task_events` steps 1–5):
+  1. Join B onto matching A/C rows by `full_hash` → populate
+     `aws_batch_job_id` (and `work_dir` when C never appeared).
+  2. Remap COMPLETED with `exit_code != 0` or non-`NA`
+     `error_message` → `FAILED` (design §3.2.1).
+  3. Set `attempt` and `retried_from_task_id` via E linkage
+     (`(process, tag)` matching, `attempt = prior + 1`).
+  4. `duration_sec = as.numeric(difftime(complete_time, submit_time,
+     units = "secs"))` when both are non-`NA`.
+  5. Derive `executor` from the thread name of the originating A/D/E
+     line (`AWSBatch-executor-N` → `awsbatch`, `Task submitter` +
+     `LocalTaskHandler` → `local`); fall back to `"unknown"`.
+- `parse_workflow_stats(lines)` — extract the single
+  `WorkflowStats[...]` bracket into a named list. Split on `;\s*`
+  (accepts the missing space before `loadCpus`). Integer-coerce all
+  `*Count` / `peak*` except `peakMemory` (kept as chr, e.g. `"856 GB"`).
+- `derive_run_status(header, stats, tasks, lines)` — apply the six
+  ordered rules of design §3.1.1. Rule 2 matches the ANSI-stripped
+  `[.*] Pipeline completed successfully` marker. Returns one of
+  `{succeeded, failed, running, unknown}`.
 - `parse_nextflow_log(path)` — orchestrates the above, returns
-  `list(run_info=tbl, tasks=tbl)`.
+  `list(run_info = tbl, tasks = tbl)`.
 
-**Robustness rules** (from §4.3): never throw; missing → `NA`; strip
-ANSI on every string; status inference for `run_info`.
+**Robustness rules** (design §4.3): never throw; missing → `NA`; strip
+ANSI on every string before matching; empty file returns
+`run_info` (all `NA`, `status = "unknown"`) + 0-row `tasks` with the
+full column schema.
 
-**Verify**: run parser on `example_nextflow.log`, print
-`nrow(tasks)`, unique `status`, `sum(!is.na(complete_time))`, and
-`run_info$peak_memory`. These become golden values in Phase 3.
+**Verify**: run parser on both reference logs. Print `nrow(tasks)`,
+`table(tasks$status)`, `sum(!is.na(tasks$complete_time))`,
+`run_info$peak_memory`, `run_info$status`, `run_info$cli_args`.
+These become golden values in Phase 3 (per design §3.1 and §3.2).
 
 **Commit**: "feat(parser): parse_nextflow_log with header/tasks/stats".
 
@@ -101,29 +163,59 @@ ANSI on every string; status inference for `run_info`.
 
 ## Phase 3 — Parser tests + fixtures
 
-Copy `example_nextflow.log` to `tests/testthat/fixtures/` (trim to
-representative chunks, keep both a full retry chain and a WorkflowStats
-line — ~300 lines).
+Copy **both** reference logs to `tests/testthat/fixtures/`:
 
-Derived fixtures (all created by editing the copy):
+- `example_nextflow.log` — full AWS Batch reference (1,425 lines,
+  keeps the retry chain around l.1347–1379 and the `WorkflowStats`
+  line at l.1414). Golden values from design §3.1 / §3.2.
+- `example_nextflow_local.log` — full LOCAL reference (635 lines,
+  fully cached run + a fresh `WorkflowStats` line at l.625). Golden
+  values from design §3.1 / §3.2.
 
-- `running.log` — header + several submissions, drop all `Task completed`
-  and `WorkflowStats` lines. Expected: `status == "running"`, task rows
-  exist, no `complete_time`.
-- `single_failed.log` — one task with `exit: 137` OOM error, no retry.
-  Expected: 1 task row, `status == "FAILED"`, `exit_code == 137`.
-- `retry_chain.log` — one failed task followed by
-  `Execution is retried (1)` and a `Re-submitted process`. Expected:
-  2 rows sharing `(process, tag)`; second has `attempt == 2` and
-  `retried_from_task_id == <first task_id>`.
+Derived synthetic fixtures (edited copies) — used only where the
+two reference logs don't exercise a rule:
 
-Tests (one file each, per §7):
+- `running.log` — truncate the LOCAL fixture just before
+  `WorkflowStats`; drop the `Pipeline completed successfully`
+  marker. Expected: `run_info$status == "running"`, `end_time`
+  is `NA`, `nrow(tasks) > 0`. Exercises §3.1.1 rule 5.
+- `failed_no_marker.log` — take a slice of the AWS fixture that
+  contains the FAILED row (task_id 187) but strip the retry lines
+  and the `Pipeline completed successfully` marker so the
+  `WorkflowStats` line has `failedCount == 1` and rule 2 does not
+  fire. Expected: `run_info$status == "failed"`. Exercises rule 4.
 
-- `test-parse-header.R`
-- `test-parse-tasks.R`
-- `test-parse-retry.R`
-- `test-parse-stats.R`
-- `test-parse-inprogress.R`
+Tests (one file per parser helper — mirror design §4.5):
+
+- `test-strip-ansi.R` — the AWS l.1413 completion banner + a bare
+  string (idempotent).
+- `test-parse-command-line.R` — feed the two `$>` lines from
+  design §3.1 verbatim; assert the tabulated `cli_args` rows
+  exactly (name, value, kind, order).
+- `test-parse-header.R` — on both reference fixtures assert the
+  literals in design §3.1: `session_uuid`, `run_name`,
+  `nextflow_version`, `profile`, `work_dir`, `bucket_dir`,
+  `start_time`. `bucket_dir` is `NA` for LOCAL.
+- `test-parse-workflow-stats.R` — on both fixtures assert the full
+  named list including `peak_memory` as chr
+  (AWS: `"856 GB"`, LOCAL: `"192 GB"`).
+- `test-parse-tasks-local.R` — golden counts from design §3.2:
+  `nrow(tasks) == 96`, 80 CACHED + 16 COMPLETED, 0 FAILED,
+  `sum(!is.na(complete_time)) == 16`, all non-cached rows
+  `executor == "local"`, all `aws_batch_job_id` are `NA`.
+- `test-parse-tasks-aws.R` — golden counts from design §3.2:
+  8 CACHED, 186 COMPLETED, 1 FAILED (task_id 187, exit_code 137,
+  OOM error message prefix), one row with `attempt == 2` and
+  `retried_from_task_id == 187` (task_id 191,
+  `work_dir == "s3://s3-nxf-wdir/2c/bcebade987520f720ace24f6955e94"`),
+  every non-cached row has `aws_batch_job_id` populated.
+- `test-derive-run-status.R` — AWS fixture → `"succeeded"` via rule 2
+  despite `failedCount == 1`; LOCAL fixture → `"succeeded"` via rule 2;
+  `failed_no_marker.log` → `"failed"` via rule 4; `running.log`
+  → `"running"` via rule 5.
+- `test-parse-inprogress.R` — parse `running.log`; expect
+  `run_info$status == "running"`, `run_info$end_time` is `NA`,
+  and `nrow(tasks) > 0` with no errors thrown.
 
 Assertions are golden values on the parsed tibble (row counts and
 selected column values), not string comparisons.
