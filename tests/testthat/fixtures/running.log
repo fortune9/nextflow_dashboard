@@ -1,0 +1,620 @@
+Dec-09 18:45:03.550 [main] DEBUG nextflow.cli.Launcher - $> nextflow run /home/ubuntu/work/gitlab/rna_ngs_pipeline/main.nf -profile test,docker -resume --outdir test_combine_star_results
+Dec-09 18:45:03.621 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 25.10.0
+Dec-09 18:45:03.654 [main] DEBUG nextflow.config.ConfigBuilder - Found config base: /home/ubuntu/work/gitlab/rna_ngs_pipeline/nextflow.config
+Dec-09 18:45:03.657 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /home/ubuntu/work/gitlab/rna_ngs_pipeline/nextflow.config
+Dec-09 18:45:03.681 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `test,docker`
+Dec-09 18:45:05.224 [main] DEBUG nextflow.config.ConfigBuilder - Available config profiles: [standard, slurm, test, batch, docker]
+Dec-09 18:45:05.274 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home/ubuntu/.nextflow/plugins; core-plugins: nf-amazon@3.4.1,nf-azure@1.20.2,nf-cloudcache@0.5.0,nf-codecommit@0.5.0,nf-console@1.3.0,nf-google@1.23.3,nf-k8s@1.2.2,nf-tower@1.17.1,nf-wave@1.16.1
+Dec-09 18:45:05.283 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Dec-09 18:45:05.284 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Dec-09 18:45:05.286 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.12.0 in 'deployment' mode
+Dec-09 18:45:05.296 [main] DEBUG nextflow.util.RetryConfig - Missing nextflow session - using default retry config
+Dec-09 18:45:05.402 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+Dec-09 18:45:05.403 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
+Dec-09 18:45:05.403 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[]
+Dec-09 18:45:05.414 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /home/ubuntu/.nextflow/secrets/store.json
+Dec-09 18:45:05.417 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@3dfd6220] - activable => nextflow.secret.LocalSecretsProvider@3dfd6220
+Dec-09 18:45:05.418 [main] DEBUG nextflow.cli.CmdRun - Applied DSL=2 from script declaration
+Dec-09 18:45:05.430 [main] DEBUG nextflow.cli.CmdRun - Launching `/home/ubuntu/work/gitlab/rna_ngs_pipeline/main.nf` [maniac_celsius] DSL2 - revision: 2d51e80985
+Dec-09 18:45:05.467 [main] DEBUG nextflow.Session - Session UUID: 6c80e61d-cf78-470d-a991-481597b6fbad
+Dec-09 18:45:05.468 [main] DEBUG nextflow.Session - Run name: maniac_celsius
+Dec-09 18:45:05.468 [main] DEBUG nextflow.Session - Executor pool size: 32
+Dec-09 18:45:05.474 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
+Dec-09 18:45:05.478 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=96; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Dec-09 18:45:05.491 [main] DEBUG nextflow.cli.CmdRun - 
+  Version: 25.10.0 build 10289
+  Created: 22-10-2025 16:26 UTC 
+  System: Linux 6.8.0-1029-aws
+  Runtime: Groovy 4.0.28 on OpenJDK 64-Bit Server VM 17.0.17+10-Ubuntu-122.04
+  Encoding: UTF-8 (UTF-8)
+  Process: 2048768@ip-172-28-23-19 [172.28.23.19]
+  CPUs: 32 - Mem: 247.7 GB (41.2 GB) - Swap: 0 (0)
+Dec-09 18:45:05.508 [main] DEBUG nextflow.Session - Work-dir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test [ext2/ext3]
+Dec-09 18:45:05.532 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[]
+Dec-09 18:45:05.539 [main] DEBUG nextflow.Session - Observer factory (v2): LinObserverFactory
+Dec-09 18:45:05.541 [main] DEBUG nextflow.Session - Observer factory (v2): DefaultObserverFactory
+Dec-09 18:45:05.582 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+Dec-09 18:45:05.590 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 33; maxThreads: 1000
+Dec-09 18:45:05.664 [main] DEBUG nextflow.Session - Session start
+Dec-09 18:45:05.669 [main] DEBUG nextflow.trace.TraceFileObserver - Workflow started -- trace file: test_combine_star_results/trace/trace.1765305905207.txt
+Dec-09 18:45:05.815 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
+Dec-09 18:45:05.829 [main] INFO  nextflow.Nextflow - =================================================================
+    ART/rnaseq pipeline
+    Version: false
+    Created by: Zhenguo Zhang
+    Documentation: TBD
+=================================================================
+
+This nextflow pipeline is created to run RNAseq analysis on all types of RNAseq data,
+including blood, FFPE, cfRNA, etc.
+
+- Required parameters:
+    - `genome`: The genome to use for the analysis. This should be defined in the config file.
+    - `samplesheet`: The input fastq files and metadata in a samplesheet format.
+    - `libtype`: The NGS library kit, choices from KAPA, REALLY, NEB_UMI12_RNA, SMARTSEQ_PICO_UMI.
+
+- Optional parameters:
+    - `outdir`: The output directory where results will be stored.
+
+
+Dec-09 18:45:05.831 [main] INFO  nextflow.Nextflow -  -----------------------------------------------------------------
+    Main parameters:
+    - genome: hg38
+    - samplesheet: s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/samplesheet.csv
+    - libtype: REALLY
+    - outdir: test_combine_star_results
+    - aligner: star
+-----------------------------------------------------------------
+
+Dec-09 18:45:06.465 [main] DEBUG n.plugin.HttpPluginRepository - Registry request: https://registry.nextflow.io/api/v1/plugins/dependencies?plugins=nf-validation&nextflowVersion=25.10.0
+- code: 200
+- body: {"plugins":[{"id":"nf-validation","downloadCount":4092,"downloadGhCount":635981,"releases":[{"version":"1.1.4","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/1.1.4/download/nf-validation-1.1.4.zip","date":"2024-08-07T15:06:44.318431Z","sha512sum":"4528eb0676b3132c688831e13859939d64ef685f09e53652e858892e14e38d541e895a1fd7a398ea88de3cdcc239dca3c8d0a6dbcd85889811d8e83286ebf9e6","requires":">=22.10.0","dependsOn":[],"downloadCount":942,"downloadGhCount":97481,"status":"PUBLISHED","spec":null},{"version":"1.1.3","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/1.1.3/download/nf-validation-1.1.3.zip","date":"2023-11-21T10:34:48.682432Z","sha512sum":"673e998b83f21315b1f465d3d1609806428518955c174155a1e14a1c410ed9e7c84034b849780567a1a6254f8e6b9bdbb87b1939e5a8f754ff2268e5809bf77e","requires":">=22.10.0","dependsOn":[],"downloadCount":3003,"downloadGhCount":457593,"status":"PUBLISHED","spec":null},{"version":"1.1.2","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/1.1.2/download/nf-validation-1.1.2.zip","date":"2023-11-16T12:24:24.89153Z","sha512sum":"e42d9465e2e127fc73070cc41a19e22c4299039915fc1d09cfcd5466727d5614d808e196ee8e16f183eccc84c8978995bc5e0234021ec9cc398e8265f060ef69","requires":">=22.10.0","dependsOn":[],"downloadCount":3,"downloadGhCount":3468,"status":"PUBLISHED","spec":null},{"version":"1.1.1","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/1.1.1/download/nf-validation-1.1.1.zip","date":"2023-10-23T11:36:47.660915Z","sha512sum":"ea85d16ec3d707d4d8bc5e0d36c9e0c6f6b8cc96da803d00d95b0532ae9a3c146f011ae70955fc945a4ddb5ae901524285bbc7821b4069fa0dea32f0c7a56a07","requires":">=22.10.0","dependsOn":[],"downloadCount":3,"downloadGhCount":14231,"status":"PUBLISHED","spec":null},{"version":"1.1.0","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/1.1.0/download/nf-validation-1.1.0.zip","date":"2023-10-18T09:42:16.30148Z","sha512sum":"f1ad3b09ca39cf8b0f738fda3e82dacaf9dfceafa771063f5db8d08d4a78f1b9a2c22a045a0ed5d71b9d9fcf9626921672ca1ec621eec78e6a5ec9281cd10012","requires":">=22.10.0","dependsOn":[],"downloadCount":4,"downloadGhCount":2100,"status":"PUBLISHED","spec":null},{"version":"1.0.0","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/1.0.0/download/nf-validation-1.0.0.zip","date":"2023-10-12T08:52:42Z","sha512sum":"d947754cf20a750e3e94c9b6d9631bb894e3b94a3acfb846ab632997957c950e5adccd8061b8d9e12701c6cf8405c81edb5b93460afbc75abfcfe63c30786840","requires":">=22.10.0","dependsOn":[],"downloadCount":2,"downloadGhCount":3076,"status":"PUBLISHED","spec":null},{"version":"0.3.3","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/0.3.3/download/nf-validation-0.3.3.zip","date":"2023-10-10T10:35:43Z","sha512sum":"94804d119de5b25bea620494d575c16426ec601b858013bc0097e45d5e67f820ed41a2cc74ca42f3a4a5b9257169ffb03a61cce9b730ad1f9dd2bb0759c493b9","requires":">=22.10.0","dependsOn":[],"downloadCount":2,"downloadGhCount":1584,"status":"PUBLISHED","spec":null},{"version":"0.3.2","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/0.3.2/download/nf-validation-0.3.2.zip","date":"2023-09-19T08:38:31.330492Z","sha512sum":"29aacfd66f9455eed5607701c0348dcc2ff90d988882618acbee7423740c6bb5ef17826ea690c7588ae006ca82afdbc3f0370fb9dc7d285b354bb39e06460b58","requires":">=22.10.0","dependsOn":[],"downloadCount":76,"downloadGhCount":10710,"status":"PUBLISHED","spec":null},{"version":"0.3.1","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/0.3.1/download/nf-validation-0.3.1.zip","date":"2023-07-12T09:07:50Z","sha512sum":"004f8e02c385daf95ebaf59b7f0613a99170893f69e0ad9bdcc262ffbcdc1b12470f679a7b60343031dfccbe75e85fce0c340974a4b98ffd2ad32fc3f3ae54e8","requires":">=22.10.0","dependsOn":[],"downloadCount":40,"downloadGhCount":17862,"status":"PUBLISHED","spec":null},{"version":"0.3.0","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/0.3.0/download/nf-validation-0.3.0.zip","date":"2023-07-10T12:50:17Z","sha512sum":"8a42ea8e6a0d9d61548bf55a22ffacd2f42d6e72e77b484a8d5fa532e50d225b04b9c5520a0503c4024df4989476a08f73bd3162f65bf9199d09db787fcfbbeb","requires":">=22.10.0","dependsOn":[],"downloadCount":4,"downloadGhCount":860,"status":"PUBLISHED","spec":null},{"version":"0.2.1","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/0.2.1/download/nf-validation-0.2.1.zip","date":"2023-06-06T12:53:28.728085Z","sha512sum":"01166b10ddc69802ab4f528b149b78e5fded88ae6b1ee9355bf11d85571a568b061a7b2ecbd4256e2bb0e97c667ab295b89d9d2705a8c115b6ca772d1bb27844","requires":">=22.10.0","dependsOn":[],"downloadCount":6,"downloadGhCount":25015,"status":"PUBLISHED","spec":null},{"version":"0.2.0","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/0.2.0/download/nf-validation-0.2.0.zip","date":"2023-06-06T08:03:06.923251Z","sha512sum":"304916efae3853bfb9ff422faa2124ba2ba6e38d90d7e46417b3b6951bf7477d64885a6aafcb31d55ed39b8d37b1cde009e12fa6aba2897cd1776f419f47d17c","requires":">=22.10.0","dependsOn":[],"downloadCount":4,"downloadGhCount":443,"status":"PUBLISHED","spec":null},{"version":"0.1.0","url":"https://registry.nextflow.io/api/v1/plugins/nf-validation/0.1.0/download/nf-validation-0.1.0.zip","date":"2023-05-05T13:06:08.481Z","sha512sum":"b258fce687f8f977c5cc075a9bfcd98dcddf2fb64ea590517f3267fa9778afeac5311c8e0359c0cb9717df5378c0420b0eaad3d1bac3c95c6925f35e31310f4d","requires":">=21.02.0-edge","dependsOn":[],"downloadCount":3,"downloadGhCount":1558,"status":"PUBLISHED","spec":null}],"projectUrl":"https://github.com/nextflow-io/nf-validation","provider":"nextflow","description":null}]}
+Dec-09 18:45:06.496 [main] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-validation version: latest
+Dec-09 18:45:06.501 [main] DEBUG nextflow.plugin.PluginUpdater - Plugin nf-validation version null resolved to: 1.1.4
+Dec-09 18:45:06.507 [main] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-validation@1.1.4' resolved
+Dec-09 18:45:06.508 [main] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-validation@1.1.4'
+Dec-09 18:45:06.513 [main] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-validation@1.1.4
+Dec-09 18:45:06.514 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-validation
+Dec-09 18:45:06.959 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-validation
+Dec-09 18:45:06.960 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-validation
+Dec-09 18:45:06.960 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-validation
+Dec-09 18:45:06.963 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-validation
+Dec-09 18:45:06.964 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [fromSamplesheet:fromSamplesheet]; plugin Id: nf-validation
+Dec-09 18:45:07.064 [main] WARN  nextflow.script.IncludeDef - Include with `addParams()` is deprecated -- pass params as a workflow or process input instead
+Dec-09 18:45:10.471 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsHelp:paramsHelp]; plugin Id: nf-validation
+Dec-09 18:45:10.472 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryLog:paramsSummaryLog]; plugin Id: nf-validation
+Dec-09 18:45:10.472 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [validateParameters:validateParameters]; plugin Id: nf-validation
+Dec-09 18:45:10.474 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [paramsSummaryMap:paramsSummaryMap]; plugin Id: nf-validation
+Dec-09 18:45:10.474 [main] DEBUG nextflow.script.IncludeDef - Loading included plugin extensions with names: [fromSamplesheet:fromSamplesheet]; plugin Id: nf-validation
+Dec-09 18:45:10.655 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium2` matches labels `process_medium2` for process with name RNASEQPIPELINE:TRIM_FASTQ:raw_fastqc
+Dec-09 18:45:10.657 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQ_FASTQC` matches process RNASEQPIPELINE:TRIM_FASTQ:raw_fastqc
+Dec-09 18:45:10.664 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.664 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.671 [main] DEBUG nextflow.executor.Executor - [warm up] executor > local
+Dec-09 18:45:10.676 [main] DEBUG n.processor.LocalPollingMonitor - Creating local task monitor for executor 'local' > cpus=32; memory=247.7 GB; capacity=32; pollInterval=100ms; dumpInterval=5m
+Dec-09 18:45:10.677 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: local)
+Dec-09 18:45:10.693 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:TRIM_FASTQ:raw_fastqc': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.722 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low2` matches labels `process_low2` for process with name RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT
+Dec-09 18:45:10.725 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQ_SPLIT` matches process RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT
+Dec-09 18:45:10.730 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.730 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.731 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT': maxForks=20; fair=false; array=0
+Dec-09 18:45:10.756 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_light2` matches labels `process_light2` for process with name RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE
+Dec-09 18:45:10.757 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQ_TRIMGALORE` matches process RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE
+Dec-09 18:45:10.761 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.761 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.762 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.788 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq
+Dec-09 18:45:10.789 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq
+Dec-09 18:45:10.790 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq
+Dec-09 18:45:10.793 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.793 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.793 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.803 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq
+Dec-09 18:45:10.804 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq
+Dec-09 18:45:10.805 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq
+Dec-09 18:45:10.807 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.807 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.808 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.820 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_single` matches labels `process_single` for process with name RNASEQPIPELINE:TRIM_FASTQ:REPORT_MULTIQC
+Dec-09 18:45:10.822 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:REPORT_MULTIQC` matches process RNASEQPIPELINE:TRIM_FASTQ:REPORT_MULTIQC
+Dec-09 18:45:10.825 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.825 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.826 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:TRIM_FASTQ:REPORT_MULTIQC': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.836 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high4` matches labels `process_high4` for process with name RNASEQPIPELINE:align_raw:align_reads
+Dec-09 18:45:10.836 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:ALIGNER_STAR` matches process RNASEQPIPELINE:align_raw:align_reads
+Dec-09 18:45:10.841 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.841 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.841 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:align_reads': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.850 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low2` matches labels `process_low2` for process with name RNASEQPIPELINE:align_raw:ALIGNER_MERGEREPORTS
+Dec-09 18:45:10.851 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_raw:ALIGNER_MERGEREPORTS
+Dec-09 18:45:10.853 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.853 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.854 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:ALIGNER_MERGEREPORTS': maxForks=1; fair=false; array=0
+Dec-09 18:45:10.863 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium2` matches labels `process_medium2` for process with name RNASEQPIPELINE:align_raw:BAM_MERGE
+Dec-09 18:45:10.863 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_raw:BAM_MERGE
+Dec-09 18:45:10.864 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE` matches process RNASEQPIPELINE:align_raw:BAM_MERGE
+Dec-09 18:45:10.866 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.866 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.867 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:BAM_MERGE': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.881 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:10.882 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:10.882 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:10.885 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.885 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.886 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r1:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.896 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:10.897 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:10.898 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:10.900 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.901 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.901 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r2:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.915 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:10.915 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:10.916 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:10.918 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.919 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.919 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r1:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.928 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:10.929 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:10.930 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:10.932 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.933 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.933 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r2:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.951 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:align_raw:combine_chunk_star:combine_reads_per_gene
+Dec-09 18:45:10.952 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FILE_COMBINECHUNKSTAR` matches process RNASEQPIPELINE:align_raw:combine_chunk_star:combine_reads_per_gene
+Dec-09 18:45:10.955 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.955 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.956 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:combine_chunk_star:combine_reads_per_gene': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.962 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions
+Dec-09 18:45:10.963 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FILE_COMBINECHUNKSTAR` matches process RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions
+Dec-09 18:45:10.966 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.966 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.966 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.971 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:align_raw:combine_chunk_star:combine_chimeric_junctions
+Dec-09 18:45:10.972 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FILE_COMBINECHUNKSTAR` matches process RNASEQPIPELINE:align_raw:combine_chunk_star:combine_chimeric_junctions
+Dec-09 18:45:10.975 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.975 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.976 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_raw:combine_chunk_star:combine_chimeric_junctions': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.987 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_light2` matches labels `process_light2` for process with name RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME
+Dec-09 18:45:10.988 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_UMI_FROM_NAME` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME
+Dec-09 18:45:10.988 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_UMI_FROM_NAME|BAM_SET_MATEINFO|BAM_GROUP_READS_BY_UMI|BAM_RNAMETRICS` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME
+Dec-09 18:45:10.990 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.990 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.991 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME': maxForks=0; fair=false; array=0
+Dec-09 18:45:10.996 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO
+Dec-09 18:45:10.997 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_UMI_FROM_NAME|BAM_SET_MATEINFO|BAM_GROUP_READS_BY_UMI|BAM_RNAMETRICS` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO
+Dec-09 18:45:10.999 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:10.999 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:10.999 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.010 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium2` matches labels `process_medium2` for process with name RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE
+Dec-09 18:45:11.011 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE
+Dec-09 18:45:11.011 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE
+Dec-09 18:45:11.013 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.013 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.014 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.018 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI
+Dec-09 18:45:11.019 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_GROUP_READS_BY_UMI` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI
+Dec-09 18:45:11.019 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_UMI_FROM_NAME|BAM_SET_MATEINFO|BAM_GROUP_READS_BY_UMI|BAM_RNAMETRICS` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI
+Dec-09 18:45:11.021 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.021 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.021 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.027 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_light4` matches labels `process_light4` for process with name RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS
+Dec-09 18:45:11.028 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_CALL_CONSENSUS_READS` matches process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS
+Dec-09 18:45:11.030 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.030 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.030 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.040 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low2` matches labels `process_low2` for process with name RNASEQPIPELINE:align_consensus:FASTQ_SPLIT
+Dec-09 18:45:11.041 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FASTQ_SPLIT` matches process RNASEQPIPELINE:align_consensus:FASTQ_SPLIT
+Dec-09 18:45:11.044 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.044 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.045 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:FASTQ_SPLIT': maxForks=20; fair=false; array=0
+Dec-09 18:45:11.079 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_high4` matches labels `process_high4` for process with name RNASEQPIPELINE:align_consensus:align_reads
+Dec-09 18:45:11.080 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:ALIGNER_STAR` matches process RNASEQPIPELINE:align_consensus:align_reads
+Dec-09 18:45:11.081 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:(.*:)?(align_consensus:align_reads|SPLIT_ALIGN:align_reads)` matches process RNASEQPIPELINE:align_consensus:align_reads
+Dec-09 18:45:11.084 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.084 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.084 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:align_reads': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.093 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low2` matches labels `process_low2` for process with name RNASEQPIPELINE:align_consensus:ALIGNER_MERGEREPORTS
+Dec-09 18:45:11.094 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_consensus:ALIGNER_MERGEREPORTS
+Dec-09 18:45:11.097 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.097 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.097 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:ALIGNER_MERGEREPORTS': maxForks=1; fair=false; array=0
+Dec-09 18:45:11.106 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_medium2` matches labels `process_medium2` for process with name RNASEQPIPELINE:align_consensus:BAM_MERGE
+Dec-09 18:45:11.107 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_consensus:BAM_MERGE
+Dec-09 18:45:11.107 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE` matches process RNASEQPIPELINE:align_consensus:BAM_MERGE
+Dec-09 18:45:11.109 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.109 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.110 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:BAM_MERGE': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.123 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:11.124 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:11.124 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:11.126 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.127 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.127 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r1:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.138 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:11.139 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:11.139 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:11.141 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.142 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.142 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r2:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.156 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:11.157 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:11.158 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:11.160 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.160 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.161 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r1:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.172 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low4` matches labels `process_low4` for process with name RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:11.173 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_MERGE|ALIGNER_MERGEREPORTS|FILE_CONCAT` matches process RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:11.173 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:merge_fastq` matches process RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:11.175 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.176 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.176 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r2:merge_fastq': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.198 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene
+Dec-09 18:45:11.200 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FILE_COMBINECHUNKSTAR` matches process RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene
+Dec-09 18:45:11.202 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.202 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.202 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.208 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions
+Dec-09 18:45:11.209 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FILE_COMBINECHUNKSTAR` matches process RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions
+Dec-09 18:45:11.211 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.211 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.211 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.217 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions
+Dec-09 18:45:11.218 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:FILE_COMBINECHUNKSTAR` matches process RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions
+Dec-09 18:45:11.220 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.220 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.220 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.235 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withLabel:process_low` matches labels `process_low` for process with name RNASEQPIPELINE:RNA_METRICS
+Dec-09 18:45:11.236 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_RNAMETRICS` matches process RNASEQPIPELINE:RNA_METRICS
+Dec-09 18:45:11.236 [main] DEBUG n.script.dsl.ProcessConfigBuilder - Config settings `withName:BAM_UMI_FROM_NAME|BAM_SET_MATEINFO|BAM_GROUP_READS_BY_UMI|BAM_RNAMETRICS` matches process RNASEQPIPELINE:RNA_METRICS
+Dec-09 18:45:11.238 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Dec-09 18:45:11.238 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Dec-09 18:45:11.238 [main] DEBUG nextflow.processor.TaskProcessor - Creating process 'RNASEQPIPELINE:RNA_METRICS': maxForks=0; fair=false; array=0
+Dec-09 18:45:11.254 [main] DEBUG nextflow.Session - Config process names validation disabled as requested
+Dec-09 18:45:11.257 [main] DEBUG nextflow.Session - Igniting dataflow network (63)
+Dec-09 18:45:11.262 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:TRIM_FASTQ:raw_fastqc
+Dec-09 18:45:11.262 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT
+Dec-09 18:45:11.263 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE
+Dec-09 18:45:11.263 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq
+Dec-09 18:45:11.263 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq
+Dec-09 18:45:11.263 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:TRIM_FASTQ:REPORT_MULTIQC
+Dec-09 18:45:11.263 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:align_reads
+Dec-09 18:45:11.263 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:ALIGNER_MERGEREPORTS
+Dec-09 18:45:11.263 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:BAM_MERGE
+Dec-09 18:45:11.264 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:11.264 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:11.264 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:11.264 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:11.264 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:combine_chunk_star:combine_reads_per_gene
+Dec-09 18:45:11.264 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions
+Dec-09 18:45:11.265 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_raw:combine_chunk_star:combine_chimeric_junctions
+Dec-09 18:45:11.265 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME
+Dec-09 18:45:11.265 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO
+Dec-09 18:45:11.265 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE
+Dec-09 18:45:11.265 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:FASTQ_SPLIT
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:align_reads
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:ALIGNER_MERGEREPORTS
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:BAM_MERGE
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r1:merge_fastq
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:merge_unmapped_fastq_r2:merge_fastq
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r1:merge_fastq
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:merge_ambiguous_fastq_r2:merge_fastq
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions
+Dec-09 18:45:11.266 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > RNASEQPIPELINE:RNA_METRICS
+Dec-09 18:45:11.267 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
+  Script_b86719a03494d9c1: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/panel_coverage/main.nf
+  Script_1b78328c9271259a: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/read_samplesheet/main.nf
+  Script_c97fe6d07cb70200: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/fastq/split/main.nf
+  Script_34a6e65ee7dbdbe0: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/nf-core/utils_nextflow_pipeline/main.nf
+  Script_9e5ea9528450b161: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/bam/merge/main.nf
+  Script_a7d371fe23db7aab: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/nf-core/utils_nfvalidation_plugin/main.nf
+  Script_fb8cdb1d490ec55d: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/trim_fastq/main.nf
+  Script_2df013fd9989d7a0: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/bam/groupreadsbyumi/main.nf
+  Script_2b05cc4edc4487a6: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/fastq/fastqc/main.nf
+  Script_9a9735536805ee91: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/nf-core/utils_nfcore_pipeline/main.nf
+  Script_42a70d5c82a849d1: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/bam_to_consensus/main.nf
+  Script_282444362867d74c: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/split_align/main.nf
+  Script_f9bfa67c36ac8c48: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/aligner/star/main.nf
+  Script_c56f6da94e1b9bfa: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/bam/setmateinfo/main.nf
+  Script_e448473f754dabd9: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/split_fastq/main.nf
+  Script_44ec945fd2bcd874: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/file/concat/main.nf
+  Script_5329029863c97f52: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/file/combinechunkstar/main.nf
+  Script_ef4a876af91003e6: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/bam/callconsensusreads/main.nf
+  Script_2751f52d6bfe4c16: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/combine_chunk_output_star/main.nf
+  Script_5f649b278c75e907: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/fastq/extractumi/main.nf
+  Script_d7fa8d551211289b: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/panel/countreads/main.nf
+  Script_d2e6f4e64af79c9c: /home/ubuntu/work/gitlab/rna_ngs_pipeline/main.nf
+  Script_34f4af69721041e9: /home/ubuntu/work/gitlab/rna_ngs_pipeline/workflows/rnaseqpipeline.nf
+  Script_a9c45f333f6ec81a: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/bam/rnametrics/main.nf
+  Script_a2f9f237fc1292d3: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/report/multiqc/main.nf
+  Script_d389e223f5ef1deb: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/fastq/trimgalore/main.nf
+  Script_dfc78f6555551304: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/exact-nf/merge_fastq/main.nf
+  Script_df028c250f1400c9: /home/ubuntu/work/gitlab/rna_ngs_pipeline/subworkflows/local/utils_nfcore_rnaseqpipeline_pipeline/main.nf
+  Script_673832f8df51adf9: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/bam/umifromname/main.nf
+  Script_efdc369b622fedd3: /home/ubuntu/work/gitlab/rna_ngs_pipeline/modules/exact-nf/aligner/mergereports/main.nf
+Dec-09 18:45:11.267 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
+Dec-09 18:45:11.267 [main] DEBUG nextflow.Session - Session await
+Dec-09 18:45:11.398 [PathVisitor-1] DEBUG n.plugin.HttpPluginRepository - Registry request: https://registry.nextflow.io/api/v1/plugins/dependencies?plugins=nf-amazon%403.4.1&nextflowVersion=25.10.0
+- code: 200
+- body: {"plugins":[{"id":"nf-amazon","downloadCount":38216,"downloadGhCount":1374881,"releases":[{"version":"3.4.1","url":"https://registry.nextflow.io/api/v1/plugins/nf-amazon/3.4.1/download/nf-amazon-3.4.1.zip","date":"2025-10-22T16:29:06.396625Z","sha512sum":"bc7c4b6166aa5ef32df3362ceec263df434875b1db332594cd71c8d3f462adfcad55802034cbcfd269917e1efa4f45d224143f024fc1170d156daa40897f3873","requires":">=25.09.2-edge","dependsOn":[],"downloadCount":27739,"downloadGhCount":0,"status":"PUBLISHED","spec":null}],"projectUrl":"https://github.com/nextflow-io/nf-amazon","provider":"nextflow-io","description":null}]}
+Dec-09 18:45:11.399 [PathVisitor-1] DEBUG nextflow.plugin.PluginUpdater - Installing plugin nf-amazon version: 3.4.1
+Dec-09 18:45:11.403 [PathVisitor-1] INFO  org.pf4j.AbstractPluginManager - Plugin 'nf-amazon@3.4.1' resolved
+Dec-09 18:45:11.403 [PathVisitor-1] INFO  org.pf4j.AbstractPluginManager - Start plugin 'nf-amazon@3.4.1'
+Dec-09 18:45:11.417 [PathVisitor-1] DEBUG nextflow.plugin.BasePlugin - Plugin started nf-amazon@3.4.1
+Dec-09 18:45:11.426 [PathVisitor-1] DEBUG nextflow.file.FileHelper - > Added 'S3FileSystemProvider' to list of installed providers [s3]
+Dec-09 18:45:11.426 [PathVisitor-1] DEBUG nextflow.file.FileHelper - Started plugin 'nf-amazon' required to handle file: s3://bfx-share-dev/BiFx_Share-ART/BioResource/references/genome_indexes/hg38/star
+Dec-09 18:45:11.431 [PathVisitor-1] DEBUG nextflow.file.FileHelper - Creating a file system instance for provider: S3FileSystemProvider; config=[:]
+Dec-09 18:45:11.441 [PathVisitor-1] DEBUG nextflow.cloud.aws.config.AwsConfig - AWS S3 config properties: {max_error_retry=5}
+Dec-09 18:45:13.085 [FileTransfer-1] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test1_rep1.R1.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/29/cfa75466580cdee28a048fe29babb2/test1_rep1.R1.fastq.gz
+Dec-09 18:45:13.085 [FileTransfer-2] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test1_rep1.R2.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/65/cdf1e936b0bc9866fdf8b572b8371a/test1_rep1.R2.fastq.gz
+Dec-09 18:45:13.119 [FileTransfer-3] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test1_rep2.R1.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/13/e702a18c20713f98913d28f910db19/test1_rep2.R1.fastq.gz
+Dec-09 18:45:13.119 [FileTransfer-4] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test1_rep2.R2.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/23/0b1d953af6e9d511efdbaa0e3cce85/test1_rep2.R2.fastq.gz
+Dec-09 18:45:13.178 [FileTransfer-5] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test2_rep1.R1.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/c2/098a6f8b1adbb9fd0f04e290b6c420/test2_rep1.R1.fastq.gz
+Dec-09 18:45:13.178 [FileTransfer-6] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test2_rep1.R2.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/18/05bb073c95430d9e1f38879a9c8d69/test2_rep1.R2.fastq.gz
+Dec-09 18:45:13.195 [FileTransfer-7] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test2_rep2.R1.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/d9/17f5a207c34e06e223a1c17d5b4e53/test2_rep2.R1.fastq.gz
+Dec-09 18:45:13.195 [FileTransfer-8] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/RNASeq/test_data/REALLY/test2_rep2.R2.fastq.gz at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/b7/72be91b511c948e3ed35f19b3223de/test2_rep2.R2.fastq.gz
+Dec-09 18:45:13.208 [Actor Thread 27] INFO  nextflow.processor.TaskProcessor - [f5/b1646b] Cached process > RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT (test1_rep1)
+Dec-09 18:45:13.208 [Actor Thread 31] INFO  nextflow.processor.TaskProcessor - [21/e19d4b] Cached process > RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT (test1_rep2)
+Dec-09 18:45:13.223 [Actor Thread 33] INFO  nextflow.processor.TaskProcessor - [ad/66396c] Cached process > RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT (test2_rep1)
+Dec-09 18:45:13.249 [Actor Thread 30] INFO  nextflow.processor.TaskProcessor - [67/7655fe] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test2_rep1.001)
+Dec-09 18:45:13.250 [Actor Thread 23] INFO  nextflow.processor.TaskProcessor - [7f/199f52] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test2_rep1.000)
+Dec-09 18:45:13.250 [Actor Thread 26] INFO  nextflow.processor.TaskProcessor - [b2/14bc5d] Cached process > RNASEQPIPELINE:TRIM_FASTQ:SPLIT_FASTQ:FASTQ_SPLIT (test2_rep2)
+Dec-09 18:45:13.251 [Actor Thread 20] INFO  nextflow.processor.TaskProcessor - [dd/4bdd16] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test1_rep2.000)
+Dec-09 18:45:13.251 [Actor Thread 19] INFO  nextflow.processor.TaskProcessor - [83/e7b6f8] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test1_rep1.001)
+Dec-09 18:45:13.252 [Actor Thread 12] INFO  nextflow.processor.TaskProcessor - [a0/73e711] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test1_rep2.001)
+Dec-09 18:45:13.252 [Actor Thread 16] INFO  nextflow.processor.TaskProcessor - [63/ebd7c6] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test1_rep1.000)
+Dec-09 18:45:13.259 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep1, id:test2_rep1, outfile:test2_rep1.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.259 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep1, id:test2_rep1, outfile:test2_rep1.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.260 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep1, id:test2_rep1, outfile:test2_rep1.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.260 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep1, id:test2_rep1, outfile:test2_rep1.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.263 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep2, id:test1_rep2, outfile:test1_rep2.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.263 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep2, id:test1_rep2, outfile:test1_rep2.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.264 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep1, id:test1_rep1, outfile:test1_rep1.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.264 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep1, id:test1_rep1, outfile:test1_rep1.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.264 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep1, id:test1_rep1, outfile:test1_rep1.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.264 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep1, id:test1_rep1, outfile:test1_rep1.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.264 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep2, id:test1_rep2, outfile:test1_rep2.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.264 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test1_rep2, id:test1_rep2, outfile:test1_rep2.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.268 [Actor Thread 6] INFO  nextflow.processor.TaskProcessor - [8d/51c95b] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test2_rep2.000)
+Dec-09 18:45:13.269 [Actor Thread 21] INFO  nextflow.processor.TaskProcessor - [55/69423f] Cached process > RNASEQPIPELINE:TRIM_FASTQ:FASTQ_TRIMGALORE (test2_rep2.001)
+Dec-09 18:45:13.271 [Actor Thread 33] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep2, id:test2_rep2, outfile:test2_rep2.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.271 [Actor Thread 4] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep2, id:test2_rep2, outfile:test2_rep2.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.272 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep2, id:test2_rep2, outfile:test2_rep2.trimmed.R1.fq.gz] size=2
+Dec-09 18:45:13.273 [Actor Thread 33] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[single_end:false, sampleId:test2_rep2, id:test2_rep2, outfile:test2_rep2.trimmed.R2.fq.gz] size=2
+Dec-09 18:45:13.275 [Actor Thread 31] INFO  nextflow.processor.TaskProcessor - [cf/dd2333] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq (test2_rep1)
+Dec-09 18:45:13.275 [Actor Thread 11] INFO  nextflow.processor.TaskProcessor - [ac/91821a] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq (test1_rep2)
+Dec-09 18:45:13.276 [Actor Thread 35] INFO  nextflow.processor.TaskProcessor - [fc/91cc87] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq (test2_rep1)
+Dec-09 18:45:13.277 [Actor Thread 5] INFO  nextflow.processor.TaskProcessor - [46/b374f6] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq (test1_rep1)
+Dec-09 18:45:13.277 [Actor Thread 28] INFO  nextflow.processor.TaskProcessor - [a3/7a6d81] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq (test1_rep1)
+Dec-09 18:45:13.278 [Actor Thread 10] INFO  nextflow.processor.TaskProcessor - [b0/745f85] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq (test1_rep2)
+Dec-09 18:45:13.282 [Actor Thread 2] INFO  nextflow.processor.TaskProcessor - [fc/14cab6] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r1:merge_fastq (test2_rep2)
+Dec-09 18:45:13.283 [Actor Thread 7] INFO  nextflow.processor.TaskProcessor - [6a/b3ee81] Cached process > RNASEQPIPELINE:TRIM_FASTQ:merge_fastq_r2:merge_fastq (test2_rep2)
+Dec-09 18:45:13.918 [FileTransfer-9] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/BioResource/references/genome_indexes/hg38/star at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/20/71a406f76c38e5222cd38f81b88817/star
+Dec-09 18:45:13.952 [Actor Thread 36] INFO  nextflow.processor.TaskProcessor - [58/4e2300] Cached process > RNASEQPIPELINE:align_raw:align_reads (test1_rep2.001)
+Dec-09 18:45:13.954 [Actor Thread 9] INFO  nextflow.processor.TaskProcessor - [a3/6ed026] Cached process > RNASEQPIPELINE:align_raw:align_reads (test2_rep2.000)
+Dec-09 18:45:13.964 [Actor Thread 25] INFO  nextflow.processor.TaskProcessor - [9c/289d54] Cached process > RNASEQPIPELINE:align_raw:align_reads (test1_rep2.000)
+Dec-09 18:45:13.969 [Actor Thread 1] INFO  nextflow.processor.TaskProcessor - [7b/5a439d] Cached process > RNASEQPIPELINE:align_raw:align_reads (test1_rep1.001)
+Dec-09 18:45:13.971 [Actor Thread 24] INFO  nextflow.processor.TaskProcessor - [ed/867d72] Cached process > RNASEQPIPELINE:align_raw:align_reads (test2_rep1.000)
+Dec-09 18:45:13.975 [Actor Thread 15] INFO  nextflow.processor.TaskProcessor - [72/2ca2bd] Cached process > RNASEQPIPELINE:align_raw:align_reads (test2_rep1.001)
+Dec-09 18:45:13.994 [Actor Thread 17] INFO  nextflow.processor.TaskProcessor - [38/b35d34] Cached process > RNASEQPIPELINE:align_raw:align_reads (test1_rep1.000)
+Dec-09 18:45:13.994 [Actor Thread 13] INFO  nextflow.processor.TaskProcessor - [2c/f4686c] Cached process > RNASEQPIPELINE:align_raw:align_reads (test2_rep2.001)
+Dec-09 18:45:14.020 [Actor Thread 36] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.021 [Actor Thread 36] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.021 [Actor Thread 36] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.021 [Actor Thread 36] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.021 [Actor Thread 36] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.022 [Actor Thread 19] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=2
+Dec-09 18:45:14.022 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=2
+Dec-09 18:45:14.023 [Actor Thread 17] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.024 [Actor Thread 17] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.024 [Actor Thread 17] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.024 [Actor Thread 17] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.024 [Actor Thread 17] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.024 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=2
+Dec-09 18:45:14.024 [Actor Thread 21] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=2
+Dec-09 18:45:14.026 [Actor Thread 13] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.026 [Actor Thread 13] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.026 [Actor Thread 13] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.026 [Actor Thread 13] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.026 [Actor Thread 13] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.027 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=2
+Dec-09 18:45:14.027 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=2
+Dec-09 18:45:14.029 [Actor Thread 15] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.029 [Actor Thread 15] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.029 [Actor Thread 15] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.029 [Actor Thread 15] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.029 [Actor Thread 15] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.029 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=2
+Dec-09 18:45:14.030 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=2
+Dec-09 18:45:14.031 [Actor Thread 24] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.031 [Actor Thread 24] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.031 [Actor Thread 24] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.032 [Actor Thread 24] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.032 [Actor Thread 24] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.032 [Actor Thread 7] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=2
+Dec-09 18:45:14.032 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=2
+Dec-09 18:45:14.033 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.034 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.034 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.034 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.034 [Actor Thread 28] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=2
+Dec-09 18:45:14.034 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.034 [Actor Thread 28] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=2
+Dec-09 18:45:14.037 [Actor Thread 25] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.037 [Actor Thread 25] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.037 [Actor Thread 25] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.037 [Actor Thread 25] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.037 [Actor Thread 24] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=2
+Dec-09 18:45:14.037 [Actor Thread 25] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.037 [Actor Thread 4] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=2
+Dec-09 18:45:14.039 [Actor Thread 17] INFO  nextflow.processor.TaskProcessor - [87/24c1c0] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test2_rep1.000)
+Dec-09 18:45:14.039 [Actor Thread 22] INFO  nextflow.processor.TaskProcessor - [af/852b37] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test1_rep2.001)
+Dec-09 18:45:14.039 [Actor Thread 19] INFO  nextflow.processor.TaskProcessor - [d5/78b96d] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test1_rep1.000)
+Dec-09 18:45:14.039 [Actor Thread 36] INFO  nextflow.processor.TaskProcessor - [73/74661e] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test2_rep1.001)
+Dec-09 18:45:14.039 [Actor Thread 23] INFO  nextflow.processor.TaskProcessor - [52/8796c4] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test2_rep2.001)
+Dec-09 18:45:14.039 [Actor Thread 9] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.039 [Actor Thread 9] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.039 [Actor Thread 9] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.039 [Actor Thread 9] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<7:1>
+Dec-09 18:45:14.040 [Actor Thread 9] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_raw:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<8:1>
+Dec-09 18:45:14.040 [Actor Thread 10] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=2
+Dec-09 18:45:14.040 [Actor Thread 3] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=2
+Dec-09 18:45:14.043 [Actor Thread 35] INFO  nextflow.processor.TaskProcessor - [5e/70b46b] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test1_rep1.001)
+Dec-09 18:45:14.045 [Actor Thread 2] INFO  nextflow.processor.TaskProcessor - [e9/5417ee] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test1_rep2.000)
+Dec-09 18:45:14.047 [Actor Thread 6] INFO  nextflow.processor.TaskProcessor - [4c/fc8fcc] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_UMI_FROM_NAME (test2_rep2.000)
+Dec-09 18:45:14.054 [Actor Thread 36] INFO  nextflow.processor.TaskProcessor - [41/8c6e29] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test1_rep1.001)
+Dec-09 18:45:14.054 [Actor Thread 25] INFO  nextflow.processor.TaskProcessor - [0b/8cf150] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test1_rep2.001)
+Dec-09 18:45:14.054 [Actor Thread 12] INFO  nextflow.processor.TaskProcessor - [f9/05408e] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test2_rep1.001)
+Dec-09 18:45:14.054 [Actor Thread 33] INFO  nextflow.processor.TaskProcessor - [7f/95b608] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test2_rep1.000)
+Dec-09 18:45:14.054 [Actor Thread 31] INFO  nextflow.processor.TaskProcessor - [0c/e3eeb4] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test2_rep2.001)
+Dec-09 18:45:14.055 [Actor Thread 6] INFO  nextflow.processor.TaskProcessor - [af/2c8cd3] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test2_rep2.000)
+Dec-09 18:45:14.055 [Actor Thread 19] INFO  nextflow.processor.TaskProcessor - [fe/957672] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test1_rep1.000)
+Dec-09 18:45:14.056 [Actor Thread 18] INFO  nextflow.processor.TaskProcessor - [3b/960471] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_SET_MATEINFO (test1_rep2.000)
+Dec-09 18:45:14.059 [Actor Thread 21] INFO  nextflow.processor.TaskProcessor - [c3/c0e270] Cached process > RNASEQPIPELINE:align_raw:BAM_MERGE (test1_rep1)
+Dec-09 18:45:14.059 [Actor Thread 13] INFO  nextflow.processor.TaskProcessor - [6c/2372d5] Cached process > RNASEQPIPELINE:align_raw:BAM_MERGE (test2_rep1)
+Dec-09 18:45:14.059 [Actor Thread 28] INFO  nextflow.processor.TaskProcessor - [77/eff14c] Cached process > RNASEQPIPELINE:align_raw:BAM_MERGE (test1_rep2)
+Dec-09 18:45:14.059 [Actor Thread 30] INFO  nextflow.processor.TaskProcessor - [de/e56e01] Cached process > RNASEQPIPELINE:align_raw:BAM_MERGE (test2_rep2)
+Dec-09 18:45:14.059 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=2
+Dec-09 18:45:14.059 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=2
+Dec-09 18:45:14.059 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=2
+Dec-09 18:45:14.060 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=2
+Dec-09 18:45:14.060 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=2
+Dec-09 18:45:14.061 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=2
+Dec-09 18:45:14.061 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=2
+Dec-09 18:45:14.061 [Actor Thread 22] INFO  nextflow.processor.TaskProcessor - [97/fde663] Cached process > RNASEQPIPELINE:align_raw:ALIGNER_MERGEREPORTS (split_align)
+Dec-09 18:45:14.061 [Actor Thread 2] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=2
+Dec-09 18:45:14.076 [Actor Thread 6] INFO  nextflow.processor.TaskProcessor - [fc/f89576] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE (test2_rep1)
+Dec-09 18:45:14.076 [Actor Thread 33] INFO  nextflow.processor.TaskProcessor - [9a/892d80] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE (test1_rep1)
+Dec-09 18:45:14.076 [Actor Thread 2] INFO  nextflow.processor.TaskProcessor - [74/a16db3] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE (test1_rep2)
+Dec-09 18:45:14.076 [Actor Thread 1] INFO  nextflow.processor.TaskProcessor - [85/46deb5] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE (test2_rep2)
+Dec-09 18:45:14.078 [Actor Thread 6] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.079 [Actor Thread 2] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.080 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.081 [Actor Thread 33] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_MERGE > Skipping output binding because one or more optional files are missing: fileoutparam<1:1>
+Dec-09 18:45:14.090 [Actor Thread 29] INFO  nextflow.processor.TaskProcessor - [61/5a9ffc] Cached process > RNASEQPIPELINE:TRIM_FASTQ:raw_fastqc (fastqc-1)
+Dec-09 18:45:14.091 [Actor Thread 2] INFO  nextflow.processor.TaskProcessor - [44/394f77] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI (test1_rep1)
+Dec-09 18:45:14.091 [Actor Thread 21] INFO  nextflow.processor.TaskProcessor - [09/d08ffc] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI (test2_rep2)
+Dec-09 18:45:14.091 [Actor Thread 9] INFO  nextflow.processor.TaskProcessor - [21/ebef5e] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI (test2_rep1)
+Dec-09 18:45:14.092 [Actor Thread 28] INFO  nextflow.processor.TaskProcessor - [37/b13679] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_GROUP_READS_BY_UMI (test1_rep2)
+Dec-09 18:45:14.112 [Actor Thread 5] INFO  nextflow.processor.TaskProcessor - [a8/e2614f] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS (test1_rep2)
+Dec-09 18:45:14.113 [Actor Thread 17] INFO  nextflow.processor.TaskProcessor - [14/4712bf] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS (test2_rep2)
+Dec-09 18:45:14.113 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.113 [Actor Thread 28] INFO  nextflow.processor.TaskProcessor - [ca/c276e9] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS (test2_rep1)
+Dec-09 18:45:14.113 [Actor Thread 15] INFO  nextflow.processor.TaskProcessor - [80/1d2182] Cached process > RNASEQPIPELINE:BAM_TO_CONSENSUS:BAM_CALL_CONSENSUS_READS (test1_rep1)
+Dec-09 18:45:14.114 [Actor Thread 32] INFO  nextflow.processor.TaskProcessor - [c3/980ee2] Cached process > RNASEQPIPELINE:TRIM_FASTQ:REPORT_MULTIQC (multiqc-1)
+Dec-09 18:45:14.115 [Task submitter] INFO  nextflow.Session - [c8/ff3dfa] Submitted process > RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test1_rep2)
+Dec-09 18:45:14.116 [Actor Thread 32] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:TRIM_FASTQ:REPORT_MULTIQC > Skipping output binding because one or more optional files are missing: fileoutparam<2>
+Dec-09 18:45:14.128 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.129 [Task submitter] INFO  nextflow.Session - [0c/0eaab7] Submitted process > RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test2_rep1)
+Dec-09 18:45:14.137 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.137 [Task submitter] INFO  nextflow.Session - [53/35f3e4] Submitted process > RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test2_rep2)
+Dec-09 18:45:14.143 [Actor Thread 21] INFO  nextflow.processor.TaskProcessor - [91/f73a06] Cached process > RNASEQPIPELINE:align_consensus:FASTQ_SPLIT (test1_rep1)
+Dec-09 18:45:14.143 [Actor Thread 6] INFO  nextflow.processor.TaskProcessor - [ca/b98b97] Cached process > RNASEQPIPELINE:align_consensus:FASTQ_SPLIT (test2_rep1)
+Dec-09 18:45:14.143 [Actor Thread 9] INFO  nextflow.processor.TaskProcessor - [25/42d96c] Cached process > RNASEQPIPELINE:align_consensus:FASTQ_SPLIT (test1_rep2)
+Dec-09 18:45:14.143 [Actor Thread 1] INFO  nextflow.processor.TaskProcessor - [22/8848e0] Cached process > RNASEQPIPELINE:align_consensus:FASTQ_SPLIT (test2_rep2)
+Dec-09 18:45:14.146 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.147 [Task submitter] INFO  nextflow.Session - [2f/994ac9] Submitted process > RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test1_rep1)
+Dec-09 18:45:14.201 [Actor Thread 13] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 4; slices: 1; internal sort time: 0.004 s; external sort time: 0.005 s; total time: 0.009 s
+Dec-09 18:45:14.201 [Actor Thread 17] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 4; slices: 1; internal sort time: 0.004 s; external sort time: 0.005 s; total time: 0.009 s
+Dec-09 18:45:14.201 [Actor Thread 16] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 4; slices: 1; internal sort time: 0.006 s; external sort time: 0.003 s; total time: 0.009 s
+Dec-09 18:45:14.201 [Actor Thread 14] DEBUG nextflow.sort.BigSort - Sort completed -- entries: 4; slices: 1; internal sort time: 0.006 s; external sort time: 0.003 s; total time: 0.009 s
+Dec-09 18:45:14.201 [Actor Thread 17] DEBUG nextflow.file.FileCollector - >> temp file exists? true
+Dec-09 18:45:14.201 [Actor Thread 16] DEBUG nextflow.file.FileCollector - >> temp file exists? true
+Dec-09 18:45:14.202 [Actor Thread 13] DEBUG nextflow.file.FileCollector - >> temp file exists? true
+Dec-09 18:45:14.203 [Actor Thread 14] DEBUG nextflow.file.FileCollector - >> temp file exists? true
+Dec-09 18:45:14.205 [Actor Thread 17] DEBUG nextflow.file.FileCollector - Retrieved cached collect-files from: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/collect-file/fa2bbee176f62fab268d4e3afbe33fbc
+Dec-09 18:45:14.205 [Actor Thread 14] DEBUG nextflow.file.FileCollector - Retrieved cached collect-files from: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/collect-file/46094d4aa7e244d2e1cb90cfe4061f94
+Dec-09 18:45:14.205 [Actor Thread 16] DEBUG nextflow.file.FileCollector - Retrieved cached collect-files from: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/collect-file/20468fd2873f19d8bf83ea06f3894848
+Dec-09 18:45:14.205 [Actor Thread 13] DEBUG nextflow.file.FileCollector - Retrieved cached collect-files from: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/collect-file/dae87661b015bfb2cdf9cd2f12ce729a
+Dec-09 18:45:14.214 [Actor Thread 17] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-4046547921011364301
+Dec-09 18:45:14.214 [Actor Thread 13] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-4825357054872429148
+Dec-09 18:45:14.214 [Actor Thread 14] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-12030108035725085332
+Dec-09 18:45:14.214 [Actor Thread 16] DEBUG nextflow.file.FileCollector - Deleting file collector temp dir: /tmp/nxf-3427484571630630304
+Dec-09 18:45:14.290 [Actor Thread 22] INFO  nextflow.processor.TaskProcessor - [c9/9d6c1b] Cached process > RNASEQPIPELINE:align_consensus:align_reads (test1_rep1.000)
+Dec-09 18:45:14.290 [Actor Thread 28] INFO  nextflow.processor.TaskProcessor - [e2/30857d] Cached process > RNASEQPIPELINE:align_consensus:align_reads (test2_rep1.000)
+Dec-09 18:45:14.290 [Actor Thread 25] INFO  nextflow.processor.TaskProcessor - [2f/f9a596] Cached process > RNASEQPIPELINE:align_consensus:align_reads (test1_rep2.000)
+Dec-09 18:45:14.294 [Actor Thread 22] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.295 [Actor Thread 22] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.296 [Actor Thread 1] INFO  nextflow.processor.TaskProcessor - [0d/a9012f] Cached process > RNASEQPIPELINE:align_consensus:align_reads (test2_rep2.000)
+Dec-09 18:45:14.297 [Actor Thread 14] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=1
+Dec-09 18:45:14.297 [Actor Thread 5] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=1
+Dec-09 18:45:14.297 [Actor Thread 36] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=1
+Dec-09 18:45:14.297 [Actor Thread 16] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep1] size=1
+Dec-09 18:45:14.298 [Actor Thread 25] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.298 [Actor Thread 25] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.299 [Actor Thread 12] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=1
+Dec-09 18:45:14.299 [Actor Thread 24] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=1
+Dec-09 18:45:14.299 [Actor Thread 9] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=1
+Dec-09 18:45:14.308 [Actor Thread 28] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.308 [Actor Thread 28] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.308 [Actor Thread 36] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test1_rep2] size=1
+Dec-09 18:45:14.309 [Actor Thread 37] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=1
+Dec-09 18:45:14.309 [Actor Thread 25] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=1
+Dec-09 18:45:14.310 [Actor Thread 25] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=1
+Dec-09 18:45:14.310 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<4:1>
+Dec-09 18:45:14.310 [Actor Thread 1] DEBUG nextflow.processor.TaskProcessor - Process RNASEQPIPELINE:align_consensus:align_reads > Skipping output binding because one or more optional files are missing: fileoutparam<5:1>
+Dec-09 18:45:14.312 [Actor Thread 24] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=1
+Dec-09 18:45:14.313 [Actor Thread 12] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=1
+Dec-09 18:45:14.314 [Actor Thread 13] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=1
+Dec-09 18:45:14.314 [Actor Thread 32] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep1] size=1
+Dec-09 18:45:14.315 [Actor Thread 32] DEBUG nextflow.extension.GroupTupleOp - GroupTuple dynamic size: key=[id:test2_rep2] size=1
+Dec-09 18:45:14.332 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.332 [Task submitter] INFO  nextflow.Session - [9b/2f04bc] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test1_rep2)
+Dec-09 18:45:14.338 [Actor Thread 14] INFO  nextflow.processor.TaskProcessor - [88/b5532a] Cached process > RNASEQPIPELINE:align_consensus:BAM_MERGE (test1_rep1)
+Dec-09 18:45:14.338 [Actor Thread 7] INFO  nextflow.processor.TaskProcessor - [aa/71efd9] Cached process > RNASEQPIPELINE:align_consensus:BAM_MERGE (test2_rep1)
+Dec-09 18:45:14.338 [Actor Thread 17] INFO  nextflow.processor.TaskProcessor - [eb/87a71e] Cached process > RNASEQPIPELINE:align_consensus:BAM_MERGE (test1_rep2)
+Dec-09 18:45:14.355 [Actor Thread 31] INFO  nextflow.processor.TaskProcessor - [ee/b8827f] Cached process > RNASEQPIPELINE:align_consensus:ALIGNER_MERGEREPORTS (split_align)
+Dec-09 18:45:14.356 [Actor Thread 12] INFO  nextflow.processor.TaskProcessor - [ee/cb36e9] Cached process > RNASEQPIPELINE:align_consensus:BAM_MERGE (test2_rep2)
+Dec-09 18:45:14.391 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.407 [Task submitter] INFO  nextflow.Session - [47/8fa91a] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test1_rep1)
+Dec-09 18:45:14.419 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.428 [Task submitter] INFO  nextflow.Session - [cc/dc401b] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test2_rep1)
+Dec-09 18:45:14.436 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.436 [Task submitter] INFO  nextflow.Session - [03/a20bce] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test1_rep2)
+Dec-09 18:45:14.452 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.454 [Task submitter] INFO  nextflow.Session - [3b/681aab] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test2_rep1)
+Dec-09 18:45:14.472 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.473 [Task submitter] INFO  nextflow.Session - [81/788d84] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test2_rep2)
+Dec-09 18:45:14.481 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.492 [Task submitter] INFO  nextflow.Session - [5e/7999cf] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test1_rep2)
+Dec-09 18:45:14.517 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.519 [Task submitter] INFO  nextflow.Session - [af/a86894] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test1_rep1)
+Dec-09 18:45:14.525 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.529 [Task submitter] INFO  nextflow.Session - [7e/bc7d2a] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test1_rep1)
+Dec-09 18:45:14.541 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.541 [Task submitter] INFO  nextflow.Session - [07/28f1e7] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test2_rep1)
+Dec-09 18:45:14.556 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.557 [Task submitter] INFO  nextflow.Session - [75/10ffed] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test2_rep2)
+Dec-09 18:45:14.569 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Dec-09 18:45:14.570 [Task submitter] INFO  nextflow.Session - [52/c0dca4] Submitted process > RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test2_rep2)
+Dec-09 18:45:14.705 [FileTransfer-1] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/BioResource/Annotation/Genes/Ensembl/hg38/rRNA_transcripts.interval_list at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/2c/e9294dc6e8729a90e5ab0c96cd14b5/rRNA_transcripts.interval_list
+Dec-09 18:45:14.705 [FileTransfer-10] DEBUG nextflow.file.FilePorter - Local cache found for foreign file s3://bfx-share-dev/BiFx_Share-ART/BioResource/Annotation/Genes/Ensembl/hg38/Homo_sapiens.GRCh38.114.refFlat at /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/stage-6c80e61d-cf78-470d-a991-481597b6fbad/58/39ac0206aef22aa8a807c3cc2c10ab/Homo_sapiens.GRCh38.114.refFlat
+Dec-09 18:45:14.771 [Actor Thread 5] INFO  nextflow.processor.TaskProcessor - [b8/3a7d41] Cached process > RNASEQPIPELINE:RNA_METRICS (test1_rep2)
+Dec-09 18:45:14.773 [Actor Thread 22] INFO  nextflow.processor.TaskProcessor - [03/a41386] Cached process > RNASEQPIPELINE:RNA_METRICS (test1_rep1)
+Dec-09 18:45:14.775 [Actor Thread 5] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'PublishDir' minSize=10; maxSize=96; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Dec-09 18:45:14.780 [Actor Thread 30] INFO  nextflow.processor.TaskProcessor - [f2/b905c3] Cached process > RNASEQPIPELINE:RNA_METRICS (test2_rep1)
+Dec-09 18:45:14.817 [Actor Thread 9] INFO  nextflow.processor.TaskProcessor - [19/bf023d] Cached process > RNASEQPIPELINE:RNA_METRICS (test2_rep2)
+Dec-09 18:45:17.362 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 89; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test2_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/75/10ffedda6e214679af8dbf3a9dc8a5]
+Dec-09 18:45:17.363 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=96; workQueue=LinkedBlockingQueue[-1]; allowCoreThreadTimeout=false
+Dec-09 18:45:17.392 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 85; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test2_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/cc/dc401bb44f0e437779f3601e443b90]
+Dec-09 18:45:17.438 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 81; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test1_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/9b/2f04bc8c6ea684a8e9f1756d240c7e]
+Dec-09 18:45:17.462 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 77; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_chimeric_junctions (test1_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/af/a868940d3e04568dc865a5361a89b8]
+Dec-09 18:45:18.595 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 87; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test2_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/81/788d843924e8d2f1a54de6d7b7a4af]
+Dec-09 18:45:18.711 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 36; name: RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test2_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/0c/0eaab783322fecc64f810121d0a37d]
+Dec-09 18:45:18.756 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 42; name: RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test1_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/c8/ff3dfa03cf569c9b66ca7865e466f7]
+Dec-09 18:45:18.814 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 83; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test1_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/5e/7999cf5f400fbcf57d220edaadb11d]
+Dec-09 18:45:18.848 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 39; name: RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test1_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/2f/994ac9319f7b6204c01130cf712b25]
+Dec-09 18:45:18.888 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 79; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test1_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/7e/bc7d2a3756a6d27333035d9c2b7ca2]
+Dec-09 18:45:18.914 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 46; name: RNASEQPIPELINE:align_raw:combine_chunk_star:combine_splice_junctions (test2_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/53/35f3e49e3e8aa134cad0a460315d25]
+Dec-09 18:45:18.946 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 86; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_splice_junctions (test2_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/3b/681aab6078381d69288ae3e811a021]
+Dec-09 18:45:18.987 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 91; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test2_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/52/c0dca42376c20d2cc49f30e5e607d8]
+Dec-09 18:45:19.040 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 84; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test1_rep2); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/03/a20bce07cddfe9e9330cc4a1764bac]
+Dec-09 18:45:19.057 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 90; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test2_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/07/28f1e7e2320392badcebb1409a8ded]
+Dec-09 18:45:19.094 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 78; name: RNASEQPIPELINE:align_consensus:combine_chunk_star:combine_reads_per_gene (test1_rep1); status: COMPLETED; exit: 0; error: -; workDir: /home/ubuntu/work/temp/test_rna_pipeline/nf_work_test/47/8fa91adb5a2c257d1d5969c190dd29]
+Dec-09 18:45:19.098 [main] DEBUG nextflow.Session - Session await > all processes finished
+Dec-09 18:45:19.195 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: local) - terminating tasks monitor poll loop
