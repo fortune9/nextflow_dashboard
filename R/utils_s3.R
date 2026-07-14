@@ -28,22 +28,51 @@
 # -----------------------------------------------------------------------------
 
 
-#' List profile names from `~/.aws/credentials`
+#' List profile names from `~/.aws/credentials` and `~/.aws/config`
 #'
-#' Returns a character vector of section names (e.g. `c("default",
-#' "prod")`). Missing / unreadable credentials file returns
-#' `character()` — the UI treats an empty list as "no profiles
-#' available" rather than an error.
+#' Returns a character vector of profile names from both AWS
+#' configuration files. In `~/.aws/config`, profiles are named
+#' `[profile <name>]` except for `[default]`. This function handles
+#' both conventions and returns a merged, deduplicated list.
 #'
-#' @param path Path to the credentials file. Defaults to
-#'   `~/.aws/credentials`.
+#' Missing or unreadable files are silently skipped. An empty vector
+#' means no profiles are available.
+#'
 #' @noRd
-list_aws_profiles <- function(path = "~/.aws/credentials") {
-	path <- path.expand(path)
-	if (!file.exists(path)) return(character())
-	cfg <- tryCatch(ini::read.ini(path), error = function(e) NULL)
-	if (is.null(cfg)) return(character())
-	names(cfg)
+list_aws_profiles <- function() {
+	profiles <- character()
+
+	# Read ~/.aws/credentials - section names are profile names directly
+	creds_path <- path.expand("~/.aws/credentials")
+	if (file.exists(creds_path)) {
+		cfg <- tryCatch(ini::read.ini(creds_path), error = function(e) NULL)
+		if (!is.null(cfg)) {
+			profiles <- c(profiles, names(cfg))
+		}
+	}
+
+	# Read ~/.aws/config - section names are [default] or [profile <name>]
+	config_path <- path.expand("~/.aws/config")
+	if (file.exists(config_path)) {
+		cfg <- tryCatch(ini::read.ini(config_path), error = function(e) NULL)
+		if (!is.null(cfg)) {
+			section_names <- names(cfg)
+			# Extract profile names: "default" stays as-is,
+			# "profile staging" becomes "staging"
+			for (section in section_names) {
+				if (section == "default") {
+					profiles <- c(profiles, "default")
+				} else if (grepl("^profile ", section)) {
+					# Extract the profile name after "profile "
+					profile_name <- sub("^profile ", "", section)
+					profiles <- c(profiles, profile_name)
+				}
+			}
+		}
+	}
+
+	# Return unique, sorted profiles
+	unique(sort(profiles))
 }
 
 

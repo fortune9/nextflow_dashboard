@@ -30,7 +30,9 @@ mod_refresh_ui <- function(id) {
 			min = 0.5, max = 60, value = 5, step = 0.5
 		),
 		div(style = "margin-top: 6px; font-size: 0.9em; color: #666;",
-			textOutput(ns("last_updated")))
+			textOutput(ns("last_updated"))),
+		div(style = "margin-top: 6px; font-style: italic;",
+			textOutput(ns("status")))
 	)
 }
 
@@ -39,6 +41,7 @@ mod_refresh_ui <- function(id) {
 mod_refresh_server <- function(id) {
 	moduleServer(id, function(input, output, session) {
 		last_rv <- reactiveVal(NULL)
+		status_rv <- reactiveVal("")
 
 		# Merge manual-refresh clicks with timer ticks into a single
 		# "trigger" reactiveVal that the caller can observe.
@@ -60,14 +63,17 @@ mod_refresh_server <- function(id) {
 		output$last_updated <- renderText({
 			ts <- last_rv()
 			if (is.null(ts)) "Last updated: —"
-			else paste("Last updated:", format(ts, "%Y-%m-%d %H:%M:%S"))
+			else paste("Last updated:", format(ts, "%Y-%m-%d %H:%M:%S", usetz = TRUE))
 		})
+
+		output$status <- renderText(status_rv())
 
 		list(
 			trigger = reactive(trigger_rv()),
 			auto = reactive(input$auto),
 			interval_min = reactive(input$interval),
-			set_last_updated = function(t) last_rv(t)
+			set_last_updated = function(t) last_rv(t),
+			set_status = function(msg) status_rv(msg)
 		)
 	})
 }

@@ -43,7 +43,7 @@ mod_source_ui <- function(id) {
 				choices = c("(default chain)" = ""), selected = ""
 			)
 		),
-		actionButton(ns("load"), "Load", class = "btn-primary"),
+		actionButton(ns("load"), "Parse", class = "btn-primary"),
 		# Status/error line, updated by the server.
 		div(style = "margin-top: 6px; font-style: italic;",
 			textOutput(ns("status")))
@@ -52,8 +52,9 @@ mod_source_ui <- function(id) {
 
 #' Server for the Source panel
 #'
-#' @return `list(path = reactive())` — `path()` yields the local file
-#'   path on successful Load, or NULL before/after errors.
+#' @return List with reactive accessors for path, mode, and all source inputs
+#'   needed for re-resolving on refresh. Each element can be called like a
+#'   function to get its current value.
 #' @noRd
 mod_source_server <- function(id) {
 	moduleServer(id, function(input, output, session) {
@@ -70,14 +71,16 @@ mod_source_server <- function(id) {
 		)
 
 		path_rv <- reactiveVal(NULL)
+		display_name_rv <- reactiveVal(NULL)
 		status_rv <- reactiveVal("")
 
 		observeEvent(input$load, {
-			status_rv("Loading …")
+			status_rv("Parsing …")
 			out <- tryCatch({
 				resolve_source(
 					mode = input$mode,
 					upload_path = input$file$datapath,
+					upload_name = input$file$name,
 					s3_uri = input$s3_uri,
 					profile = input$profile
 				)
@@ -88,13 +91,26 @@ mod_source_server <- function(id) {
 				))
 				NULL
 			})
-			path_rv(out)
-			status_rv(if (!is.null(out)) paste("Loaded:", basename(out)) else "")
+			# out is now a list(path, display_name), so store both
+			path_rv(if (!is.null(out)) out$path else NULL)
+			display_name_rv(if (!is.null(out)) out$display_name else NULL)
+			status_rv(if (!is.null(out)) paste("Loaded:", out$display_name) else "")
 		}, ignoreInit = TRUE)
 
 		output$status <- renderText(status_rv())
 
-		list(path = reactive(path_rv()))
+		# Return reactive accessors - reactiveVals are already reactive,
+		# but input values need to be wrapped in reactive()
+		list(
+			path = path_rv,
+			display_name = display_name_rv,
+			mode = reactive(input$mode),
+			upload_path = reactive(input$file$datapath),
+			upload_name = reactive(input$file$name),
+			s3_uri = reactive(input$s3_uri),
+			profile = reactive(input$profile),
+			status = status_rv
+		)
 	})
 }
 
