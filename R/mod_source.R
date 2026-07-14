@@ -20,7 +20,7 @@ mod_source_ui <- function(id) {
 	tagList(
 		radioButtons(
 			ns("mode"), "Source",
-			choices = c("Upload file" = "upload", "S3 URI" = "s3"),
+			choices = c("Upload file" = "upload", "Server path" = "server", "S3 URI" = "s3"),
 			selected = "upload", inline = TRUE
 		),
 		conditionalPanel(
@@ -32,6 +32,11 @@ mod_source_ui <- function(id) {
 				# The MB cap itself is enforced app-wide in run_app()
 				# via options(shiny.maxRequestSize = 200 * 1024^2).
 			)
+		),
+		conditionalPanel(
+			condition = sprintf("input['%s'] == 'server'", ns("mode")),
+			textInput(ns("server_path"), "File path",
+					  placeholder = "/path/to/.nextflow.log")
 		),
 		conditionalPanel(
 			condition = sprintf("input['%s'] == 's3'", ns("mode")),
@@ -81,6 +86,7 @@ mod_source_server <- function(id) {
 					mode = input$mode,
 					upload_path = input$file$datapath,
 					upload_name = input$file$name,
+					server_path = input$server_path,
 					s3_uri = input$s3_uri,
 					profile = input$profile
 				)
@@ -107,6 +113,7 @@ mod_source_server <- function(id) {
 			mode = reactive(input$mode),
 			upload_path = reactive(input$file$datapath),
 			upload_name = reactive(input$file$name),
+			server_path = reactive(input$server_path),
 			s3_uri = reactive(input$s3_uri),
 			profile = reactive(input$profile),
 			status = status_rv

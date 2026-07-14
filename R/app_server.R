@@ -63,6 +63,7 @@ app_server <- function(input, output, session) {
 				mode = src$mode(),
 				upload_path = src$upload_path(),
 				upload_name = src$upload_name(),
+				server_path = src$server_path(),
 				s3_uri = src$s3_uri(),
 				profile = src$profile()
 			)
