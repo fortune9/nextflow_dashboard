@@ -396,7 +396,7 @@ parse_workflow_stats <- function(lines) {
 	paste(parts[length(parts) - 1L], parts[length(parts)], sep = "/")
 }
 
-#' Walk the log emitting one row per attempt
+#' Walk the log emitting one row per attempt (OPTIMIZED)
 #'
 #' Returns a tibble with the schema in design §3.2, plus reserved-for-
 #' -later columns (all NA in v1). Post-processing:
@@ -405,6 +405,10 @@ parse_workflow_stats <- function(lines) {
 #'   3. Set attempt / retried_from_task_id via E linkage.
 #'   4. duration_sec = complete_time − submit_time.
 #'   5. Derive executor from thread; fall back to run-level executor.
+#'
+#' PERFORMANCE: This version uses a single-pass classifier with fixed-string
+#' matching followed by vectorised regex only on relevant subsets, avoiding
+#' the O(K×N) full-file scans of the original implementation.
 #'
 #' @param lines Character vector — full log, one element per line.
 #' @param run_year Year to fill into `Mmm-dd HH:MM:SS.SSS` timestamps.
@@ -417,81 +421,98 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 	if (length(lines) == 0L) return(tasks)
 
 	stripped <- strip_ansi(lines)
+	n <- length(stripped)
 
-	# --- pass 1: primary rows from A / D / E-resubmit / C-Task-completed ---
-	# Each such row starts life with a submit_time or complete_time; we
-	# then merge C snapshots and B DEBUG lines on top by full_hash.
+	# --- Step 1: One cheap classifier pass using fixed-string matching ---
+	# Classify each line into a family (or "skip"). Order matters: check
+	# more specific patterns first.
+	family <- character(n)
+	family[stringr::str_detect(stripped, stringr::fixed("Task completed"))] <- "C_done"
+	family[stringr::str_detect(stripped, stringr::fixed("Re-submitted process >"))] <- "E_res"
+	family[stringr::str_detect(stripped, stringr::fixed("Submitted process >")) &
+		   family == ""] <- "A"
+	family[stringr::str_detect(stripped, stringr::fixed("Cached process >"))] <- "D"
+	family[stringr::str_detect(stripped, stringr::fixed("[AWS BATCH]"))] <- "B"
+	family[stringr::str_detect(stripped, stringr::fixed("NOTE:")) &
+		   stringr::str_detect(stripped, stringr::fixed("failed -- Execution is retried"))] <- "E_note"
+	family[stringr::str_detect(stripped, stringr::fixed("~> TaskHandler["))] <- "skip"
+	family[family == ""] <- "skip"
 
-	# Family B — collect first so we can look up by full_hash later.
-	b_mat <- stringr::str_match(stripped, .RX_AWSBATCH)
-	b_idx <- which(!is.na(b_mat[, 1]))
-	b_process <- b_mat[b_idx, 2]
-	b_tag <- b_mat[b_idx, 3]
-	b_job <- b_mat[b_idx, 4]
-	b_workdir <- b_mat[b_idx, 5]
-	b_full_hash <- vapply(b_workdir, .full_hash_from_workdir, character(1))
-	b_thread <- stringr::str_match(stripped[b_idx], .RX_THREAD)[, 2]
+	# --- Step 2: Pre-compute shared vectors (thread and timestamp) ---
+	thread_all <- stringr::str_match(stripped, .RX_THREAD)[, 2]
+	ts_all <- parse_timestamp(stripped, run_year)
 
-	# Family C — TaskHandler blocks. Two contexts:
-	#   (a) `Task completed > TaskHandler[...]` — timestamped completions.
-	#   (b) Snapshot lines (no leading timestamp) — used only to note that
-	#       a task reached RUNNING at some point.
-	c_completed_mat <- stringr::str_match(stripped, .RX_TASK_COMPLETED)
-	c_completed_idx <- which(!is.na(c_completed_mat[, 1]))
+	# --- Step 3: Vectorised regex on each family's subset ---
+	# Family A: Submitted process
+	a_idx <- which(family == "A")
+	a_mat <- if (length(a_idx) > 0L) {
+		stringr::str_match(stripped[a_idx], .RX_SUBMITTED)
+	} else {
+		matrix(NA_character_, nrow = 0, ncol = 5)
+	}
 
-	# Family E — retry NOTE lines (used only to link retries; the actual
-	# new-row emission happens via the accompanying Re-submitted line).
-	e_note_mat <- stringr::str_match(stripped, .RX_RETRY_NOTE)
-	e_note_idx <- which(!is.na(e_note_mat[, 1]))
+	# Family B: AWS Batch
+	b_idx <- which(family == "B")
+	b_mat <- if (length(b_idx) > 0L) {
+		stringr::str_match(stripped[b_idx], .RX_AWSBATCH)
+	} else {
+		matrix(NA_character_, nrow = 0, ncol = 6)
+	}
 
-	# --- primary row source: A + D + E-resubmit ---
-	# A (Submitted) — new attempt with submit_time, no task_id yet.
-	a_mat <- stringr::str_match(stripped, .RX_SUBMITTED)
-	# Exclude Re-submitted (both patterns match on the word "process >");
-	# str_match with the two distinct regexes yields separate columns.
-	# The .RX_SUBMITTED pattern intentionally requires the word
-	# "Submitted" (not "Re-submitted"); however "Re-submitted" also
-	# contains "Submitted process >". Ensure we don't double-count.
-	is_resubmitted <- !is.na(stringr::str_match(stripped, "Re-submitted process >")[, 1])
-	a_idx <- which(!is.na(a_mat[, 1]) & !is_resubmitted)
+	# Family C: Task completed
+	c_idx <- which(family == "C_done")
+	c_mat <- if (length(c_idx) > 0L) {
+		stringr::str_match(stripped[c_idx], .RX_TASK_COMPLETED)
+	} else {
+		matrix(NA_character_, nrow = 0, ncol = 9)
+	}
 
-	d_mat <- stringr::str_match(stripped, .RX_CACHED)
-	d_idx <- which(!is.na(d_mat[, 1]))
+	# Family D: Cached
+	d_idx <- which(family == "D")
+	d_mat <- if (length(d_idx) > 0L) {
+		stringr::str_match(stripped[d_idx], .RX_CACHED)
+	} else {
+		matrix(NA_character_, nrow = 0, ncol = 4)
+	}
 
-	r_mat <- stringr::str_match(stripped, .RX_RESUBMITTED)
-	r_idx <- which(!is.na(r_mat[, 1]))
+	# Family E: Re-submitted
+	e_res_idx <- which(family == "E_res")
+	e_res_mat <- if (length(e_res_idx) > 0L) {
+		stringr::str_match(stripped[e_res_idx], .RX_RESUBMITTED)
+	} else {
+		matrix(NA_character_, nrow = 0, ncol = 4)
+	}
 
-	rows <- list()
+	# Family E: NOTE lines (for retry linkage)
+	e_note_idx <- which(family == "E_note")
+	e_note_mat <- if (length(e_note_idx) > 0L) {
+		stringr::str_match(stripped[e_note_idx], .RX_RETRY_NOTE)
+	} else {
+		matrix(NA_character_, nrow = 0, ncol = 3)
+	}
 
-	build_row <- function(line_idx, hash, process, tag,
-						  status = NA_character_,
-						  submit_time = as.POSIXct(NA),
-						  complete_time = as.POSIXct(NA),
-						  exit_code = NA_integer_,
-						  work_dir = NA_character_,
-						  error_message = NA_character_,
-						  task_id = NA_integer_,
-						  full_hash = NA_character_,
-						  executor = NA_character_,
-						  aws_batch_job_id = NA_character_,
-						  origin = NA_character_) {
-		tibble::tibble(
-			task_id = task_id,
-			hash = hash,
-			full_hash = full_hash,
-			process = process,
-			tag = tag,
-			status = status,
-			exit_code = exit_code,
-			work_dir = work_dir,
-			submit_time = submit_time,
-			complete_time = complete_time,
+	# --- Step 4: Build tibbles per family, then bind ---
+	tib_list <- list()
+
+	# Family A: Submitted
+	if (length(a_idx) > 0L) {
+		tib_list[[length(tib_list) + 1L]] <- tibble::tibble(
+			task_id = NA_integer_,
+			hash = a_mat[, 2],
+			full_hash = NA_character_,
+			process = a_mat[, 3],
+			tag = a_mat[, 4],
+			status = "SUBMITTED",
+			exit_code = NA_integer_,
+			work_dir = NA_character_,
+			submit_time = ts_all[a_idx],
+			complete_time = as.POSIXct(NA),
 			duration_sec = NA_real_,
-			error_message = error_message,
+			error_message = NA_character_,
 			attempt = 1L,
 			retried_from_task_id = NA_integer_,
-			aws_batch_job_id = aws_batch_job_id,
-			executor = executor,
+			aws_batch_job_id = NA_character_,
+			executor = vapply(thread_all[a_idx], .executor_from_thread, character(1)),
 			cpus = NA_integer_,
 			memory_bytes = NA_real_,
 			disk_bytes = NA_real_,
@@ -502,71 +523,120 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 			vmem_bytes = NA_real_,
 			rchar = NA_real_,
 			wchar = NA_real_,
-			.origin_line = line_idx,
-			.origin_kind = origin
+			.origin_line = a_idx,
+			.origin_kind = "A"
 		)
 	}
 
-	# Submitted rows.
-	for (k in a_idx) {
-		ts <- parse_timestamp(stripped[k], run_year)
-		thr <- stringr::str_match(stripped[k], .RX_THREAD)[, 2]
-		rows[[length(rows) + 1L]] <- build_row(
-			line_idx = k,
-			hash = a_mat[k, 2], process = a_mat[k, 3], tag = a_mat[k, 4],
-			status = "SUBMITTED", submit_time = ts,
-			executor = .executor_from_thread(thr),
-			origin = "A"
-		)
-	}
-	# Cached rows.
-	for (k in d_idx) {
-		ts <- parse_timestamp(stripped[k], run_year)
-		rows[[length(rows) + 1L]] <- build_row(
-			line_idx = k,
-			hash = d_mat[k, 2], process = d_mat[k, 3], tag = d_mat[k, 4],
-			status = "CACHED", submit_time = ts,
+	# Family D: Cached
+	if (length(d_idx) > 0L) {
+		tib_list[[length(tib_list) + 1L]] <- tibble::tibble(
+			task_id = NA_integer_,
+			hash = d_mat[, 2],
+			full_hash = NA_character_,
+			process = d_mat[, 3],
+			tag = d_mat[, 4],
+			status = "CACHED",
+			exit_code = NA_integer_,
+			work_dir = NA_character_,
+			submit_time = ts_all[d_idx],
+			complete_time = as.POSIXct(NA),
+			duration_sec = NA_real_,
+			error_message = NA_character_,
+			attempt = 1L,
+			retried_from_task_id = NA_integer_,
+			aws_batch_job_id = NA_character_,
 			executor = default_executor,
-			origin = "D"
-		)
-	}
-	# Re-submitted rows (retries).
-	for (k in r_idx) {
-		ts <- parse_timestamp(stripped[k], run_year)
-		thr <- stringr::str_match(stripped[k], .RX_THREAD)[, 2]
-		rows[[length(rows) + 1L]] <- build_row(
-			line_idx = k,
-			hash = r_mat[k, 2], process = r_mat[k, 3], tag = r_mat[k, 4],
-			status = "SUBMITTED", submit_time = ts,
-			executor = .executor_from_thread(thr),
-			origin = "E"
+			cpus = NA_integer_,
+			memory_bytes = NA_real_,
+			disk_bytes = NA_real_,
+			realtime_sec = NA_real_,
+			pcpu = NA_real_,
+			pmem = NA_real_,
+			rss_bytes = NA_real_,
+			vmem_bytes = NA_real_,
+			rchar = NA_real_,
+			wchar = NA_real_,
+			.origin_line = d_idx,
+			.origin_kind = "D"
 		)
 	}
 
-	if (length(rows) == 0L) return(tasks)
-	tasks <- dplyr::bind_rows(rows)
+	# Family E: Re-submitted
+	if (length(e_res_idx) > 0L) {
+		tib_list[[length(tib_list) + 1L]] <- tibble::tibble(
+			task_id = NA_integer_,
+			hash = e_res_mat[, 2],
+			full_hash = NA_character_,
+			process = e_res_mat[, 3],
+			tag = e_res_mat[, 4],
+			status = "SUBMITTED",
+			exit_code = NA_integer_,
+			work_dir = NA_character_,
+			submit_time = ts_all[e_res_idx],
+			complete_time = as.POSIXct(NA),
+			duration_sec = NA_real_,
+			error_message = NA_character_,
+			attempt = 1L,
+			retried_from_task_id = NA_integer_,
+			aws_batch_job_id = NA_character_,
+			executor = vapply(thread_all[e_res_idx], .executor_from_thread, character(1)),
+			cpus = NA_integer_,
+			memory_bytes = NA_real_,
+			disk_bytes = NA_real_,
+			realtime_sec = NA_real_,
+			pcpu = NA_real_,
+			pmem = NA_real_,
+			rss_bytes = NA_real_,
+			vmem_bytes = NA_real_,
+			rchar = NA_real_,
+			wchar = NA_real_,
+			.origin_line = e_res_idx,
+			.origin_kind = "E"
+		)
+	}
+
+	if (length(tib_list) == 0L) return(tasks)
+	tasks <- dplyr::bind_rows(tib_list)
 	tasks <- tasks[order(tasks$.origin_line), , drop = FALSE]
 
-	# --- merge C (Task completed) onto matching submitted/resubmitted rows ---
+	# --- Step 5: Extract B and C data for joining ---
+	# Family B: AWS Batch (for joining by hash)
+	b_process <- if (length(b_idx) > 0L) b_mat[, 2] else character(0)
+	b_tag <- if (length(b_idx) > 0L) b_mat[, 3] else character(0)
+	b_job <- if (length(b_idx) > 0L) b_mat[, 4] else character(0)
+	b_workdir <- if (length(b_idx) > 0L) b_mat[, 5] else character(0)
+	b_full_hash <- if (length(b_idx) > 0L) {
+		vapply(b_workdir, .full_hash_from_workdir, character(1))
+	} else {
+		character(0)
+	}
+	b_thread <- if (length(b_idx) > 0L) thread_all[b_idx] else character(0)
+
+	# Family C: Task completed (for joining by hash)
+	c_task_id <- if (length(c_idx) > 0L) as.integer(c_mat[, 2]) else integer(0)
+	c_process <- if (length(c_idx) > 0L) c_mat[, 3] else character(0)
+	c_tag <- if (length(c_idx) > 0L) c_mat[, 4] else character(0)
+	c_status <- if (length(c_idx) > 0L) c_mat[, 5] else character(0)
+	c_exit <- if (length(c_idx) > 0L) c_mat[, 6] else character(0)
+	c_error <- if (length(c_idx) > 0L) c_mat[, 7] else character(0)
+	c_workdir <- if (length(c_idx) > 0L) c_mat[, 8] else character(0)
+	c_full_hash <- if (length(c_idx) > 0L) {
+		vapply(c_workdir, .full_hash_from_workdir, character(1))
+	} else {
+		character(0)
+	}
+	c_hash8 <- if (length(c_full_hash) > 0L) {
+		stringr::str_sub(c_full_hash, 1L, 9L)
+	} else {
+		character(0)
+	}
+	c_time <- if (length(c_idx) > 0L) ts_all[c_idx] else as.POSIXct(character(0))
+
+	# --- Step 6: Merge C (Task completed) onto matching submitted/resubmitted rows ---
 	# Match by (process, tag, full_hash-from-workDir). A completion whose
 	# full_hash matches a submitted row's hash-prefix is the one we want.
-	# We compute full_hash from workDir on the C row and pair it with the
-	# most recent open (no complete_time) submitted row whose 8-char hash
-	# matches the leading `xx/yyyyy...` of that full_hash.
-
-	c_task_id <- as.integer(c_completed_mat[c_completed_idx, 2])
-	c_process <- c_completed_mat[c_completed_idx, 3]
-	c_tag <- c_completed_mat[c_completed_idx, 4]
-	c_status <- c_completed_mat[c_completed_idx, 5]
-	c_exit <- c_completed_mat[c_completed_idx, 6]
-	c_error <- c_completed_mat[c_completed_idx, 7]
-	c_workdir <- c_completed_mat[c_completed_idx, 8]
-	c_full_hash <- vapply(c_workdir, .full_hash_from_workdir, character(1))
-	c_hash8 <- stringr::str_sub(c_full_hash, 1L, 9L) # "xx/yyyyyy"
-	c_time <- parse_timestamp(stripped[c_completed_idx], run_year)
-
-	# Track which rows are still open (no complete_time yet).
-	for (i in seq_along(c_completed_idx)) {
+	for (i in seq_along(c_idx)) {
 		# Candidate rows: same process+tag AND same 8-char hash AND no
 		# complete_time yet. Prefer the earliest open row (they're in
 		# submit order thanks to sort above).
@@ -591,9 +661,7 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 		tasks$complete_time[j] <- c_time[i]
 	}
 
-	# --- merge B (AWS Batch) onto rows by 8-char hash + process + tag ---
-	# B carries job_id and workDir; join before or after C, whichever
-	# came first. Match by (process, tag, 8-char hash).
+	# --- Step 7: Merge B (AWS Batch) onto rows by 8-char hash + process + tag ---
 	if (length(b_idx) > 0L) {
 		b_hash8 <- stringr::str_sub(b_full_hash, 1L, 9L)
 		for (i in seq_along(b_idx)) {
@@ -614,14 +682,14 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 		}
 	}
 
-	# --- COMPLETED -> FAILED remap (design §3.2.1) ---
+	# --- Step 8: COMPLETED -> FAILED remap (design §3.2.1) ---
 	failed <- tasks$status == "COMPLETED" & (
 		(!is.na(tasks$exit_code) & tasks$exit_code != 0L) |
 			!is.na(tasks$error_message)
 	)
 	tasks$status[failed] <- "FAILED"
 
-	# --- retry linkage (design §3.2 family E) ---
+	# --- Step 9: Retry linkage (design §3.2 family E) ---
 	# For each Re-submitted row (origin == "E"), set attempt =
 	# prior_attempt+1 and retried_from_task_id = prior row's task_id where
 	# prior is the most recent row sharing (process, tag) with exit != 0
@@ -641,14 +709,14 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 		tasks$retried_from_task_id[j] <- tasks$task_id[prior]
 	}
 
-	# --- duration_sec ---
+	# --- Step 10: Duration calculation ---
 	has_both <- !is.na(tasks$submit_time) & !is.na(tasks$complete_time)
 	tasks$duration_sec[has_both] <- as.numeric(
 		difftime(tasks$complete_time[has_both], tasks$submit_time[has_both],
 				 units = "secs")
 	)
 
-	# --- executor fallback ---
+	# --- Step 11: Executor fallback ---
 	needs_fill <- is.na(tasks$executor)
 	if (any(needs_fill) && !is.na(default_executor)) {
 		tasks$executor[needs_fill] <- default_executor

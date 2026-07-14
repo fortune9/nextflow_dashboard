@@ -1,0 +1,8 @@
+/* Darker card and sidebar borders for better visibility */
+.card, .bslib-sidebar-layout > .sidebar {
+  border-color: #adb5bd !important;   /* Bootstrap gray-500 */
+  border-width: 1px !important;
+}
+.card > .card-header {
+  border-bottom-color: #adb5bd !important;
+}
