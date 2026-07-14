@@ -73,7 +73,20 @@ mod_overview_server <- function(id, data) {
 		# --- header cards -----------------------------------------------------
 		output$header_cards <- renderUI({
 			d <- data()
-			if (is.null(d)) return(em("No data loaded."))
+			if (is.null(d)) {
+				return(div(
+					style = "text-align: center; padding: 2rem; color: #666;",
+					icon("file-alt", style = "font-size: 3em; margin-bottom: 1rem;"),
+					h4("No data loaded"),
+					p("Upload a Nextflow log file or provide an S3 URI to get started.")
+				))
+			}
+			# Check for unknown status (failed/incomplete parse)
+			if (identical(d$run_info$status, "unknown")) {
+				return(div(style = "text-align: center; padding: 2rem; color: #dc3545;",
+						   icon("exclamation-triangle", style = "font-size: 3em; margin-bottom: 1rem;"),
+						   h4("Unable to parse log"), p("The log file may be incomplete or malformed.")))
+			}
 			ri <- d$run_info
 			status_col <- switch(
 				ri$status,

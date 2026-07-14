@@ -138,13 +138,29 @@ mod_tasks_server <- function(id, data) {
 
 		output$table <- DT::renderDataTable({
 			tasks <- filtered()
-			if (is.null(tasks) || nrow(tasks) == 0L) {
+			if (is.null(tasks)) {
+				# No data loaded at all
 				return(DT::datatable(
-					data.frame(Message = "No tasks match the current filters."),
+					data.frame(Message = "No data loaded. Upload a log file to see tasks."),
 					options = list(dom = "t"), rownames = FALSE
 				))
 			}
+			if (nrow(tasks) == 0L) {
+				# Data loaded but filters exclude everything
+				d <- data()
+				msg <- if (!is.null(d) && nrow(d$tasks) == 0L) {
+					"No tasks found in the log."
+				} else {
+					"No tasks match the current filters."
+				}
+				return(DT::datatable(
+					data.frame(Message = msg),
+					options = list(dom = "t"), rownames = FALSE
+				))
+			}
+			# Filter out all-NA columns (reserved-for-later fields in v1).
 			view <- tasks[, .TASKS_TBL_COLS, drop = FALSE]
+			view <- .drop_all_na_cols(view)
 			# Nicer display: pre-format the timestamp + duration.
 			view$submit_time <- format(view$submit_time, "%Y-%m-%d %H:%M:%S")
 			view$duration_sec <- ifelse(is.na(view$duration_sec), "",
@@ -235,4 +251,19 @@ mod_tasks_server <- function(id, data) {
 				rownames = FALSE)
 		})
 	})
+}
+
+# --- helpers ---------------------------------------------------------------
+
+# Drop columns where every value is NA — used to hide reserved-for-later
+# trace columns that are filled with NA in v1.
+.drop_all_na_cols <- function(df) {
+	keep <- vapply(df, function(col) !all(is.na(col)), logical(1))
+	df[, keep, drop = FALSE]
+}
+
+# Format POSIXct for display; NA → "—"
+.fmt_time <- function(t) {
+	if (is.null(t) || length(t) == 0L || is.na(t)) return("—")
+	format(t, "%Y-%m-%d %H:%M:%S")
 }
