@@ -8,3 +8,4 @@ $run_dev.*
 ^vibe_coding$
 ^LICENSE\.md$
 ^\.github$
+^TODO\.md$
