@@ -370,6 +370,7 @@ parse_workflow_stats <- function(lines) {
 	"status: (\\w+); exit: (\\S+); error: (.+?); workDir: (\\S+)\\]"
 )
 .RX_TASK_COMPLETED <- paste0("Task completed > ", .RX_TASKHANDLER)
+.RX_TASK_RUNNING <- paste0("~> ", .RX_TASKHANDLER)
 .RX_RETRY_NOTE <- paste0(
 	.RX_HASH_PREFIX, " NOTE:.*failed -- Execution is retried \\((\\d+)\\)"
 )
@@ -435,7 +436,11 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 	family[stringr::str_detect(stripped, stringr::fixed("[AWS BATCH]"))] <- "B"
 	family[stringr::str_detect(stripped, stringr::fixed("NOTE:")) &
 		   stringr::str_detect(stripped, stringr::fixed("failed -- Execution is retried"))] <- "E_note"
-	family[stringr::str_detect(stripped, stringr::fixed("~> TaskHandler["))] <- "skip"
+	# Family R: RUNNING TaskHandler snapshots (for status updates)
+	family[stringr::str_detect(stripped, stringr::fixed("~> TaskHandler[")) &
+		   stringr::str_detect(stripped, stringr::fixed("status: RUNNING"))] <- "R"
+	family[stringr::str_detect(stripped, stringr::fixed("~> TaskHandler[")) &
+		   family == ""] <- "skip"
 	family[family == ""] <- "skip"
 
 	# --- Step 2: Pre-compute shared vectors (thread and timestamp) ---
@@ -489,6 +494,14 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 		stringr::str_match(stripped[e_note_idx], .RX_RETRY_NOTE)
 	} else {
 		matrix(NA_character_, nrow = 0, ncol = 3)
+	}
+
+	# Family R: RUNNING TaskHandler snapshots (deduplicate to handle repeated lines)
+	r_idx <- which(family == "R")
+	r_mat <- if (length(r_idx) > 0L) {
+		stringr::str_match(unique(stripped[r_idx]), .RX_TASK_RUNNING)
+	} else {
+		matrix(NA_character_, nrow = 0, ncol = 9)
 	}
 
 	# --- Step 4: Build tibbles per family, then bind ---
@@ -632,6 +645,26 @@ parse_task_events <- function(lines, run_year, default_executor = NA_character_)
 		character(0)
 	}
 	c_time <- if (length(c_idx) > 0L) ts_all[c_idx] else as.POSIXct(character(0))
+
+	# Family R: RUNNING TaskHandler snapshots (for status updates)
+	r_workdir <- if (nrow(r_mat) > 0L) r_mat[, 8] else character(0)
+	r_full_hash <- if (length(r_workdir) > 0L) {
+		vapply(r_workdir, .full_hash_from_workdir, character(1))
+	} else {
+		character(0)
+	}
+	r_hash8 <- if (length(r_full_hash) > 0L) {
+		stringr::str_sub(r_full_hash, 1L, 9L)
+	} else {
+		character(0)
+	}
+
+	# --- Step 5b: Update SUBMITTED tasks to RUNNING status ---
+	# Match RUNNING TaskHandler lines to SUBMITTED tasks by hash (vectorized).
+	if (length(r_hash8) > 0L) {
+		running_tasks <- tasks$hash %in% r_hash8
+		tasks$status[running_tasks] <- "RUNNING"
+	}
 
 	# --- Step 6: Merge C (Task completed) onto matching submitted/resubmitted rows ---
 	# Match by (process, tag, full_hash-from-workDir). A completion whose

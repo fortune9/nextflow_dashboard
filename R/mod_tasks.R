@@ -160,11 +160,11 @@ mod_tasks_server <- function(id, data) {
 			}
 			# Filter out all-NA columns (reserved-for-later fields in v1).
 			view <- tasks[, .TASKS_TBL_COLS, drop = FALSE]
-			view <- .drop_all_na_cols(view)
-			# Nicer display: pre-format the timestamp + duration.
+			# Nicer display: pre-format the timestamp + duration BEFORE dropping NA columns.
 			view$submit_time <- format(view$submit_time, "%Y-%m-%d %H:%M:%S")
 			view$duration_sec <- ifelse(is.na(view$duration_sec), "",
 										sprintf("%.1f", view$duration_sec))
+			view <- .drop_all_na_cols(view)
 			DT::datatable(
 				view,
 				selection = "single",
