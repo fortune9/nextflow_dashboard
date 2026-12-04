@@ -29,6 +29,13 @@ install.packages(c(
 install.packages("devtools")
 ```
 
+### Install the package
+
+```r
+install.packages("remotes")
+remotes::install_github("fortune9/nextflow_dashboard")
+```
+
 ## Usage
 
 ### Launch the app
